@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(79);
+select plan(89);
 
 -- ---------------------------------------------------------------------------
 -- Fixture (come postgres, prima dell'impersonazione)
@@ -385,6 +385,57 @@ select throws_ok(
 select is(
   (select count(*)::int from pg_tables where schemaname = 'public' and not rowsecurity), 0,
   'RLS attiva su ogni tabella di public'
+);
+
+-- ---------------------------------------------------------------------------
+-- revoke_user_sessions(): solo service_role può chiudere le sessioni di un utente
+-- ---------------------------------------------------------------------------
+insert into auth.sessions (id, user_id) values
+  ('30000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000a'),
+  ('30000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-00000000000b');
+insert into auth.refresh_tokens (token, user_id, session_id) values
+  ('rls-rt-a', '00000000-0000-0000-0000-00000000000a', '30000000-0000-0000-0000-00000000000a');
+
+select is(has_function_privilege('public', 'public.revoke_user_sessions(uuid)', 'execute'), false,
+  'revoke_user_sessions: nessun EXECUTE a PUBLIC');
+select is(has_function_privilege('anon', 'public.revoke_user_sessions(uuid)', 'execute'), false,
+  'revoke_user_sessions: nessun EXECUTE ad anon');
+select is(has_function_privilege('authenticated', 'public.revoke_user_sessions(uuid)', 'execute'), false,
+  'revoke_user_sessions: nessun EXECUTE ad authenticated');
+select is(has_function_privilege('service_role', 'public.revoke_user_sessions(uuid)', 'execute'), true,
+  'revoke_user_sessions: EXECUTE a service_role');
+
+set local role authenticated;
+select set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}', true);
+select throws_ok(
+  $$ select public.revoke_user_sessions('00000000-0000-0000-0000-00000000000a') $$,
+  '42501', null, 'authenticated: non può chiudere le sessioni di un collega'
+);
+set local role anon;
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
+select throws_ok(
+  $$ select public.revoke_user_sessions('00000000-0000-0000-0000-00000000000a') $$,
+  '42501', null, 'anon: non può chiudere sessioni'
+);
+set local role service_role;
+select set_config('request.jwt.claims', '{"role":"service_role"}', true);
+select lives_ok(
+  $$ select public.revoke_user_sessions('00000000-0000-0000-0000-00000000000a') $$,
+  'service_role: chiude le sessioni di un utente'
+);
+reset role;
+select is(
+  (select count(*)::int from auth.sessions where user_id = '00000000-0000-0000-0000-00000000000a'), 0,
+  'revoke_user_sessions: sessioni dell''utente eliminate'
+);
+select is(
+  (select count(*)::int from auth.refresh_tokens where token = 'rls-rt-a'), 0,
+  'revoke_user_sessions: refresh token eliminati in cascata'
+);
+select is(
+  (select count(*)::int from auth.sessions where user_id = '00000000-0000-0000-0000-00000000000b'), 1,
+  'revoke_user_sessions: sessioni degli altri utenti intatte'
 );
 
 -- Privilegi di default per oggetti futuri: niente per anon, niente EXECUTE a PUBLIC.

@@ -167,7 +167,7 @@ export function UsersPanel({ users, selfEmail, domain }: { users: AdminUserRow[]
           </thead>
           <tbody>
             {users.map((u) => (
-              <UserRow key={u.email} user={u} isSelf={u.email === selfEmail} />
+              <UserRow key={u.email} user={u} isSelf={u.email.toLowerCase() === selfEmail.toLowerCase()} />
             ))}
           </tbody>
         </table>
