@@ -6,3 +6,5 @@ export const MAX_MESSAGE_CHARS = 4000;
 export const HISTORY_LIMIT = 20;
 /** Header con l'id della conversazione restituito da POST /api/chat. */
 export const CONVERSATION_HEADER = "X-Conversation-Id";
+/** Partecipanti oltre al richiedente (aggiunto dal server): 14 + 1 = limite FreeBusy di 15. */
+export const MAX_ATTENDEES = 14;

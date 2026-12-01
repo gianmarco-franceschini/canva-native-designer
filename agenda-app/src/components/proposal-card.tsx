@@ -2,56 +2,14 @@
 
 import { useRef, useState } from "react";
 import { formatDay, formatRange, formatTime, sameRomeDay } from "@/components/chat/format";
+import { cancelRequestApi, confirmRequestApi, type Conflict } from "@/components/request-api";
 import type { Proposal } from "@/lib/agent/tools";
-
-type Conflict = { email: string; start: string; end: string };
+import { safeCalendarLink } from "@/lib/requests/calendar-link";
 
 type CardState =
   | { kind: "open"; conflicts: Conflict[] }
   | { kind: "confirmed"; htmlLink: string | null }
   | { kind: "cancelled" };
-
-const MSG_NETWORK = "Impossibile contattare il server, riprova.";
-const MSG_SESSION = "Sessione scaduta: ricarica la pagina e accedi di nuovo.";
-const MSG_GENERIC = "Operazione non riuscita, riprova.";
-
-/** Solo link https a Google Calendar diventano cliccabili. */
-function safeCalendarLink(link: unknown): string | null {
-  if (typeof link !== "string") return null;
-  try {
-    const url = new URL(link);
-    return url.protocol === "https:" && /(^|\.)google\.com$/.test(url.hostname) ? url.href : null;
-  } catch {
-    return null;
-  }
-}
-
-type ApiResult =
-  | { status: "confirmed"; htmlLink?: unknown }
-  | { status: "cancelled" }
-  | { status: "conflict"; conflicts: Conflict[] }
-  | { status: "error"; message: string };
-
-async function post(url: string, body?: unknown): Promise<ApiResult> {
-  let res: Response;
-  try {
-    res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body ?? {}),
-    });
-  } catch {
-    return { status: "error", message: MSG_NETWORK };
-  }
-  if (res.status === 401) return { status: "error", message: MSG_SESSION };
-  const data = (await res.json().catch(() => null)) as Partial<ApiResult> & { message?: string };
-  if (data?.status === "confirmed" || data?.status === "cancelled") return data as ApiResult;
-  if (data?.status === "conflict" && Array.isArray(data.conflicts)) return data as ApiResult;
-  return {
-    status: "error",
-    message: typeof data?.message === "string" ? data.message : MSG_GENERIC,
-  };
-}
 
 export function ProposalCard({ proposal, userEmail }: { proposal: Proposal; userEmail: string }) {
   const [state, setState] = useState<CardState>({ kind: "open", conflicts: proposal.conflicts });
@@ -64,7 +22,6 @@ export function ProposalCard({ proposal, userEmail }: { proposal: Proposal; user
   const names = new Map(proposal.attendees.map((a) => [a.email.toLowerCase(), a.name]));
   const nameOf = (email: string) => (email.toLowerCase() === me ? "Tu" : (names.get(email.toLowerCase()) ?? email));
   const unreadable = new Set(proposal.unreadable.map((e) => e.toLowerCase()));
-  const base = `/api/requests/${encodeURIComponent(proposal.requestId)}`;
 
   async function run(action: "confirm" | "cancel", allowConflict = false) {
     if (inFlight.current) return;
@@ -74,8 +31,8 @@ export function ProposalCard({ proposal, userEmail }: { proposal: Proposal; user
     try {
       const r =
         action === "confirm"
-          ? await post(`${base}/confirm`, { allowConflict })
-          : await post(`${base}/cancel`);
+          ? await confirmRequestApi(proposal.requestId, allowConflict)
+          : await cancelRequestApi(proposal.requestId);
       if (r.status === "confirmed") setState({ kind: "confirmed", htmlLink: safeCalendarLink(r.htmlLink) });
       else if (r.status === "cancelled") setState({ kind: "cancelled" });
       else if (r.status === "conflict") {

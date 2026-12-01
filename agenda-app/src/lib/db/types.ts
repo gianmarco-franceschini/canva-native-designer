@@ -254,6 +254,7 @@ export type Database = {
           full_name: string;
         }[];
       };
+      revoke_user_sessions: { Args: { p_user_id: string }; Returns: undefined };
     };
     Enums: {
       [_ in never]: never;

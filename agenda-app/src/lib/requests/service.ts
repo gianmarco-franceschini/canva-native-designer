@@ -58,10 +58,16 @@ export async function suggestSlots(
   deps: Deps,
   user: User,
   input: { attendees: string[]; durationMinutes: number; from: Date; to: Date },
-): Promise<{ slots: Interval[]; unreadable: string[]; unknown: string[]; ambiguous: Ambiguous }> {
+): Promise<{
+  slots: Interval[];
+  busy: BusyByPerson;
+  unreadable: string[];
+  unknown: string[];
+  ambiguous: Ambiguous;
+}> {
   const r = await resolve(deps, user, input.attendees);
   if (r.unknown.length > 0 || r.ambiguous.length > 0) {
-    return { slots: [], unreadable: [], unknown: r.unknown, ambiguous: r.ambiguous };
+    return { slots: [], busy: {}, unreadable: [], unknown: r.unknown, ambiguous: r.ambiguous };
   }
   const { busy, unreadable } = await deps.n8n.freeBusy(r.all, input.from, input.to);
   const { workHours, closures } = await deps.repo.getSettings();
@@ -77,7 +83,7 @@ export async function suggestSlots(
   await deps.repo.audit(
     auditEntry(user, "availability_checked", null, { people: r.all.length, suggest: true }),
   );
-  return { slots, unreadable, unknown: [], ambiguous: [] };
+  return { slots, busy, unreadable, unknown: [], ambiguous: [] };
 }
 
 // ------------------------------------------------------------------- proposta

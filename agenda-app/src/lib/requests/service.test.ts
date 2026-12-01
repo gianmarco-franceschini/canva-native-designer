@@ -213,6 +213,8 @@ describe("checkAvailability / suggestSlots", () => {
     });
     expect(r.slots.length).toBeGreaterThan(0);
     expect(r.slots[0].start.toISOString()).toBe("2030-03-05T09:00:00.000Z");
+    // Restituisce anche gli occupati (solo intervalli) per la timeline di "Nuova riunione".
+    expect(Object.keys(r.busy).sort()).toEqual(["anna@azienda.it", "giulia@azienda.it"]);
   });
 });
 

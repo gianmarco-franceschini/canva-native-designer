@@ -1,6 +1,7 @@
 import { TZDate } from "@date-fns/tz";
 import { tool, type InferUITools, type UIDataTypes, type UIMessage } from "ai";
 import { z } from "zod";
+import { MAX_ATTENDEES } from "@/lib/agent/limits";
 import { N8nError } from "@/lib/n8n/client";
 import {
   checkAvailability,
@@ -9,12 +10,11 @@ import {
   proposeEvent,
   suggestSlots,
   type Deps,
+  type ProposeResult,
   type User,
 } from "@/lib/requests/service";
 import { TIME_ZONE, type Interval } from "@/lib/scheduling/types";
 
-/** Partecipanti oltre al richiedente (aggiunto dal server): 14 + 1 = limite FreeBusy di 15. */
-export const MAX_ATTENDEES = 14;
 const MAX_RANGE_DAYS = 14;
 const MAX_SLOTS = 10;
 
@@ -32,11 +32,37 @@ const attendees = (min: number) =>
       `Nomi (nome e cognome o solo nome) o email aziendali dei colleghi, escluso l'utente; massimo ${MAX_ATTENDEES}`,
     );
 
+export { MAX_ATTENDEES };
+
 /** ISO con lo scostamento di Roma, più leggibile per il modello rispetto a UTC. */
 const romeIso = (d: Date) => new TZDate(d.getTime(), TIME_ZONE).toISOString();
 const interval = (i: Interval) => ({ start: romeIso(i.start), end: romeIso(i.end) });
 
 type ToolError = { error: string } & Record<string, unknown>;
+
+/**
+ * Proposta registrata → dati della scheda di conferma (`ProposalCard`), con i nomi dei
+ * colleghi. Usata dall'assistente e dalla pagina "Nuova riunione".
+ */
+export async function toProposal(deps: Deps, r: Extract<ProposeResult, { status: "proposed" }>) {
+  const names = new Map(
+    (await deps.repo.listColleagues()).map((c) => [c.email.toLowerCase(), c.fullName]),
+  );
+  const nameOf = (email: string) => names.get(email.toLowerCase()) ?? email;
+  return {
+    requestId: r.request.id,
+    title: r.request.title,
+    start: romeIso(r.request.startAt),
+    end: romeIso(r.request.endAt),
+    attendees: r.request.attendeeEmails.map((email) => ({ email, name: nameOf(email) })),
+    conflicts: r.conflicts.map((c) => ({
+      email: c.email,
+      name: nameOf(c.email),
+      ...interval(c),
+    })),
+    unreadable: r.unreadable,
+  };
+}
 
 /** Errori del calendario → messaggio per l'utente; tutto il resto resta un'eccezione. */
 async function calendarSafe<T>(fn: () => Promise<T>): Promise<T | ToolError> {
@@ -170,23 +196,7 @@ export function buildTools(deps: Deps, user: User) {
           if (r.status === "invalid_attendees") {
             return attendeeError(r.unknown, r.ambiguous) as ToolError;
           }
-          const names = new Map(
-            (await deps.repo.listColleagues()).map((c) => [c.email.toLowerCase(), c.fullName]),
-          );
-          const nameOf = (email: string) => names.get(email.toLowerCase()) ?? email;
-          return {
-            requestId: r.request.id,
-            title: r.request.title,
-            start: romeIso(r.request.startAt),
-            end: romeIso(r.request.endAt),
-            attendees: r.request.attendeeEmails.map((email) => ({ email, name: nameOf(email) })),
-            conflicts: r.conflicts.map((c) => ({
-              email: c.email,
-              name: nameOf(c.email),
-              ...interval(c),
-            })),
-            unreadable: r.unreadable,
-          };
+          return toProposal(deps, r);
         }),
     }),
   };
