@@ -8,6 +8,8 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   event_conflict_on_confirm: "Conflitto alla conferma",
   event_cancelled: "Riunione annullata",
   event_failed: "Errore del calendario",
+  event_confirm_retryable: "Conferma da riprovare",
+  colleagues_listed: "Elenco colleghi consultato",
   chat_message: "Messaggio all'assistente",
   user_added: "Utente aggiunto",
   user_deactivated: "Utente disattivato",
@@ -24,4 +26,4 @@ export function parseAuditFilter(value: unknown): string | null {
 }
 
 /** Azioni evidenziate come problemi nel registro. */
-export const ALERT_ACTIONS = new Set(["login_denied", "event_failed"]);
+export const ALERT_ACTIONS = new Set(["login_denied", "event_failed", "event_confirm_retryable"]);

@@ -44,6 +44,17 @@ beforeEach(() => {
   m.cancel.mockReset();
 });
 
+describe("durata massima delle route", () => {
+  // createEvent/cancelEvent hanno un timeout di 30 s: la funzione deve vivere più a lungo,
+  // altrimenti la piattaforma la interrompe prima che la richiesta torni a pending.
+  it.each([
+    ["confirm", confirmRoute],
+    ["cancel", cancelRoute],
+  ])("%s: maxDuration oltre i 30 s del timeout n8n", (_n, route) => {
+    expect(route.maxDuration).toBeGreaterThan(30);
+  });
+});
+
 describe("POST /api/requests/:id/confirm", () => {
   it("senza sessione → 401", async () => {
     m.user = null;

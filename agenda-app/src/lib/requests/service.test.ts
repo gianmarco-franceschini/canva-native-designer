@@ -297,23 +297,60 @@ describe("confirmRequest", () => {
     expect(s.audits.at(-1)?.action).toBe("event_confirmed_with_conflict");
   });
 
-  it("timeout n8n: stato failed con messaggio italiano", async () => {
+  it("timeout n8n: torna pending (riprovabile) con messaggio italiano", async () => {
     const s = setup({ createEvent: vi.fn().mockRejectedValue(new N8nError("timeout", "t")) });
     const req = await proposed(s);
     const r = await confirmRequest(s.deps, user, req.id, false);
     expect(r).toEqual({ status: "error", message: "Il calendario non risponde, riprova tra poco." });
-    const row = s.rows.get(req.id)!;
-    expect(row.status).toBe("failed");
-    expect(row.error).toBe("Il calendario non risponde, riprova tra poco.");
-    expect(s.audits.at(-1)?.action).toBe("event_failed");
+    expect(s.rows.get(req.id)!.status).toBe("pending");
+    expect(s.audits.at(-1)).toMatchObject({
+      action: "event_confirm_retryable",
+      targetId: req.id,
+      details: { kind: "timeout" },
+    });
+    expect(s.audits.some((a) => a.action === "event_failed")).toBe(false);
   });
 
-  it("altri errori n8n: messaggio generico", async () => {
+  it("errore HTTP n8n: torna pending con messaggio generico", async () => {
     const s = setup({ createEvent: vi.fn().mockRejectedValue(new N8nError("http", "500")) });
     const req = await proposed(s);
     const r = await confirmRequest(s.deps, user, req.id, false);
     expect(r).toEqual({ status: "error", message: "Errore del calendario, riprova più tardi." });
-    expect(s.rows.get(req.id)!.status).toBe("failed");
+    expect(s.rows.get(req.id)!.status).toBe("pending");
+    expect(s.audits.at(-1)).toMatchObject({
+      action: "event_confirm_retryable",
+      details: { kind: "http" },
+    });
+  });
+
+  it("riprova dopo timeout: createEvent con lo stesso requestId e conferma", async () => {
+    const createEvent = vi
+      .fn()
+      .mockRejectedValueOnce(new N8nError("timeout", "t"))
+      .mockResolvedValueOnce({ status: "created", eventId: "g1", htmlLink: "https://cal/g1" });
+    const s = setup({ createEvent });
+    const req = await proposed(s);
+    const first = await confirmRequest(s.deps, user, req.id, false);
+    expect(first.status).toBe("error");
+    const second = await confirmRequest(s.deps, user, req.id, false);
+    expect(second).toEqual({ status: "confirmed", htmlLink: "https://cal/g1" });
+    expect(createEvent).toHaveBeenCalledTimes(2);
+    expect(createEvent.mock.calls[0][0].requestId).toBe(req.id);
+    expect(createEvent.mock.calls[1][0].requestId).toBe(req.id);
+    expect(s.rows.get(req.id)!.status).toBe("confirmed");
+  });
+
+  it("risposta n8n non valida: stato failed (terminale)", async () => {
+    const s = setup({
+      createEvent: vi.fn().mockRejectedValue(new N8nError("invalid_response", "bad")),
+    });
+    const req = await proposed(s);
+    const r = await confirmRequest(s.deps, user, req.id, false);
+    expect(r).toEqual({ status: "error", message: "Errore del calendario, riprova più tardi." });
+    const row = s.rows.get(req.id)!;
+    expect(row.status).toBe("failed");
+    expect(row.error).toBe("Errore del calendario, riprova più tardi.");
+    expect(s.audits.at(-1)?.action).toBe("event_failed");
   });
 });
 

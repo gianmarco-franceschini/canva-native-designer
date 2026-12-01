@@ -5,6 +5,9 @@ import { forbidden, isSameOrigin, unauthorized } from "@/lib/http/api";
 import { createRequestDeps } from "@/lib/requests/deps";
 import { cancelRequest } from "@/lib/requests/service";
 
+// createEvent/cancelEvent su n8n possono durare fino a 30 s (timeout di scrittura del client).
+export const maxDuration = 60;
+
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const user = await getApiUser();
   if (!user) return unauthorized();

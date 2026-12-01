@@ -15,6 +15,39 @@ function jsonResponse(body: unknown, status = 200) {
   });
 }
 
+/** fetch che non risponde mai e rifiuta solo quando il segnale viene annullato. */
+function hangingFetch() {
+  return vi.fn(
+    (_url: string, init: RequestInit) =>
+      new Promise((_resolve, reject) => {
+        init.signal!.addEventListener("abort", () =>
+          reject(new DOMException("aborted", "AbortError")),
+        );
+      }),
+  );
+}
+
+/** Esegue `p` con timer finti: dice se è ancora in sospeso dopo `before` ms e come finisce dopo `after`. */
+async function settleWithFakeTimers(start: () => Promise<unknown>, before: number, after: number) {
+  vi.useFakeTimers();
+  try {
+    let settled = false;
+    const p = start().then(
+      (v) => ({ ok: true as const, v }),
+      (e: unknown) => ({ ok: false as const, e }),
+    );
+    void p.then(() => {
+      settled = true;
+    });
+    await vi.advanceTimersByTimeAsync(before);
+    const pendingAtBefore = !settled;
+    await vi.advanceTimersByTimeAsync(after - before);
+    return { pendingAtBefore, result: await p };
+  } finally {
+    vi.useRealTimers();
+  }
+}
+
 function make(fetchImpl: typeof fetch, timeoutMs?: number) {
   return createN8nClient({ baseUrl, secret, fetch: fetchImpl, now: () => NOW, timeoutMs });
 }
@@ -56,6 +89,36 @@ describe("freeBusy", () => {
     const res = await make(fetchMock as unknown as typeof fetch).freeBusy(["x@d.it"], from, to);
     expect(res.unreadable).toEqual(["x@d.it"]);
     expect(res.busy["x@d.it"]).toEqual([{ start: from, end: to }]);
+  });
+
+  it("treats a calendar entry with neither busy nor errors as unreadable", async () => {
+    const fetchMock = vi.fn(async () => jsonResponse({ calendars: { "e@d.it": {} } }));
+    const res = await make(fetchMock as unknown as typeof fetch).freeBusy(["e@d.it"], from, to);
+    expect(res.unreadable).toEqual(["e@d.it"]);
+    expect(res.busy["e@d.it"]).toEqual([{ start: from, end: to }]);
+  });
+
+  it("treats an entry with an empty busy list as free", async () => {
+    const fetchMock = vi.fn(async () => jsonResponse({ calendars: { "f@d.it": { busy: [] } } }));
+    const res = await make(fetchMock as unknown as typeof fetch).freeBusy(["f@d.it"], from, to);
+    expect(res.unreadable).toEqual([]);
+    expect(res.busy["f@d.it"]).toEqual([]);
+  });
+
+  it("times out after 10 s by default", async () => {
+    const fetchMock = hangingFetch();
+    const { pendingAtBefore, result } = await settleWithFakeTimers(
+      () =>
+        createN8nClient({ baseUrl, secret, fetch: fetchMock as unknown as typeof fetch }).freeBusy(
+          ["a@d.it"],
+          from,
+          to,
+        ),
+      9_900,
+      10_100,
+    );
+    expect(pendingAtBefore).toBe(true);
+    expect(result).toMatchObject({ ok: false, e: { name: "N8nError", kind: "timeout" } });
   });
 
   it("treats a requested email missing from the response as unreadable", async () => {
@@ -182,6 +245,31 @@ describe("createEvent", () => {
     await expect(c.createEvent({ ...eventInput, organizerEmail: "" })).rejects.toThrow();
     await expect(c.createEvent({ ...eventInput, attendeeEmails: [] })).rejects.toThrow();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("timeout di scrittura (create/cancel)", () => {
+  const client = (f: ReturnType<typeof hangingFetch>) =>
+    createN8nClient({ baseUrl, secret, fetch: f as unknown as typeof fetch });
+
+  it("createEvent attende 30 s, non i 10 s della lettura", async () => {
+    const { pendingAtBefore, result } = await settleWithFakeTimers(
+      () => client(hangingFetch()).createEvent(eventInput),
+      29_900,
+      30_100,
+    );
+    expect(pendingAtBefore).toBe(true);
+    expect(result).toMatchObject({ ok: false, e: { name: "N8nError", kind: "timeout" } });
+  });
+
+  it("cancelEvent attende 30 s", async () => {
+    const { pendingAtBefore, result } = await settleWithFakeTimers(
+      () => client(hangingFetch()).cancelEvent({ requestId: "r1", googleEventId: "g1" }),
+      29_900,
+      30_100,
+    );
+    expect(pendingAtBefore).toBe(true);
+    expect(result).toMatchObject({ ok: false, e: { name: "N8nError", kind: "timeout" } });
   });
 });
 

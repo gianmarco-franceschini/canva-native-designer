@@ -191,17 +191,25 @@ export async function confirmRequest(
       allowConflict,
     });
   } catch (err) {
-    const message = err instanceof N8nError && err.kind === "timeout" ? MSG_TIMEOUT : MSG_CALENDAR_ERROR;
+    const kind = err instanceof N8nError ? err.kind : "unexpected";
+    const message = kind === "timeout" ? MSG_TIMEOUT : MSG_CALENDAR_ERROR;
+    if (kind === "timeout" || kind === "http") {
+      // n8n potrebbe aver comunque creato l'evento: si torna a pending così l'utente riprova
+      // sulla stessa richiesta. WF2 è idempotente sul requestId, quindi nessun invito doppio.
+      const back = await safely("transition confirming->pending", () =>
+        deps.repo.transitionRequest(id, user.id, "confirming", "pending"),
+      );
+      if (!back) console.error(`[requests] ${id}: rientro a pending dopo ${kind} non riuscito`);
+      await safely("audit event_confirm_retryable", () =>
+        deps.repo.audit(auditEntry(user, "event_confirm_retryable", id, { phase: "confirm", kind })),
+      );
+      return error(message);
+    }
     await safely("transition failed", () =>
       deps.repo.transitionRequest(id, user.id, "confirming", "failed", { error: message }),
     );
     await safely("audit event_failed", () =>
-      deps.repo.audit(
-        auditEntry(user, "event_failed", id, {
-          phase: "confirm",
-          kind: err instanceof N8nError ? err.kind : "unexpected",
-        }),
-      ),
+      deps.repo.audit(auditEntry(user, "event_failed", id, { phase: "confirm", kind })),
     );
     return error(message);
   }

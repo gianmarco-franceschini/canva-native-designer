@@ -37,6 +37,13 @@ export type N8nClient = {
 };
 
 const MAX_EMAILS = 15;
+/** Lettura FreeBusy: una sola chiamata Google. */
+const READ_TIMEOUT_MS = 10_000;
+/**
+ * Creazione/annullamento: WF2 fa fino a tre chiamate Google in sequenza (8 s ciascuna).
+ * Deve restare sotto il `maxDuration` delle route di conferma/annullamento.
+ */
+const WRITE_TIMEOUT_MS = 30_000;
 const MAX_RANGE_MS = 14 * 24 * 60 * 60 * 1000;
 
 const dateStr = z.string().refine((s) => !Number.isNaN(Date.parse(s)), "invalid date");
@@ -73,14 +80,23 @@ export function createN8nClient(opts: {
   secret: string;
   fetch?: typeof fetch;
   now?: () => number;
+  /** Timeout della lettura FreeBusy (predefinito 10 s). */
   timeoutMs?: number;
+  /** Timeout di createEvent/cancelEvent (predefinito 30 s). */
+  writeTimeoutMs?: number;
 }): N8nClient {
   const fetchFn = opts.fetch ?? fetch;
   const now = opts.now ?? Date.now;
-  const timeoutMs = opts.timeoutMs ?? 10_000;
+  const readTimeoutMs = opts.timeoutMs ?? READ_TIMEOUT_MS;
+  const writeTimeoutMs = opts.writeTimeoutMs ?? WRITE_TIMEOUT_MS;
   const baseUrl = opts.baseUrl.replace(/\/+$/, "");
 
-  async function post<T>(path: string, payload: unknown, schema: z.ZodType<T>): Promise<T> {
+  async function post<T>(
+    path: string,
+    payload: unknown,
+    schema: z.ZodType<T>,
+    timeoutMs: number,
+  ): Promise<T> {
     const rawBody = JSON.stringify(payload);
     const ts = now();
     const controller = new AbortController();
@@ -143,6 +159,7 @@ export function createN8nClient(opts: {
         "/webhook/agenda-freebusy",
         { emails: list, timeMin: from.toISOString(), timeMax: to.toISOString() },
         freeBusySchema,
+        readTimeoutMs,
       );
 
       const busy: BusyByPerson = {};
@@ -151,14 +168,18 @@ export function createN8nClient(opts: {
       for (const [k, v] of Object.entries(data.calendars)) calendars[k.toLowerCase()] = v;
       for (const email of list) {
         const cal = calendars[email];
-        const failed =
-          !cal || cal.error != null || (cal.errors != null && cal.errors.length > 0);
-        if (failed) {
+        // Voce assente, con errori o senza `busy`: calendario non letto.
+        if (
+          !cal ||
+          cal.error != null ||
+          (cal.errors != null && cal.errors.length > 0) ||
+          cal.busy == null
+        ) {
           // Errore di lettura = occupato per tutto l'intervallo, mai libero.
           unreadable.push(email);
           busy[email] = [{ start: new Date(from), end: new Date(to) }];
         } else {
-          busy[email] = toIntervals(cal.busy ?? []);
+          busy[email] = toIntervals(cal.busy);
         }
       }
       return { busy, unreadable };
@@ -182,6 +203,7 @@ export function createN8nClient(opts: {
           allowConflict: input.allowConflict,
         },
         createSchema,
+        writeTimeoutMs,
       );
       if (data.status === "created") return data;
       const busy: BusyByPerson = {};
@@ -194,6 +216,7 @@ export function createN8nClient(opts: {
         "/webhook/agenda-cancel-event",
         { requestId: input.requestId, googleEventId: input.googleEventId },
         cancelSchema,
+        writeTimeoutMs,
       );
     },
   };
