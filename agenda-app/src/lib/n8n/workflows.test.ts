@@ -21,6 +21,7 @@ type Workflow = {
   active: boolean;
   nodes: N8nNode[];
   connections: Record<string, { main: { node: string }[][] }>;
+  settings: Record<string, unknown>;
 };
 
 const load = (file: string): Workflow => JSON.parse(readFileSync(join(N8N_DIR, file), "utf8"));
@@ -112,6 +113,15 @@ describe.each(Object.entries(files))("workflow %s", (path, file) => {
 
   it("è importato disattivato", () => {
     expect(wf.active).toBe(false);
+  });
+
+  it("non conserva i dati delle esecuzioni (email e orari restano fuori dal DB di n8n)", () => {
+    expect(wf.settings).toMatchObject({
+      saveDataSuccessExecution: "none",
+      saveDataErrorExecution: "none",
+      saveManualExecutions: false,
+      saveExecutionProgress: false,
+    });
   });
 
   it("il primo nodo dopo il webhook è il Code node di verifica firma, con la funzione di verify-signature.js", () => {

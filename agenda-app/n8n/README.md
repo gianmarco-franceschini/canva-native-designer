@@ -78,6 +78,11 @@ Se Google restituisce un errore o non risponde, il workflow risponde
    partecipanti", "Crea evento", "Leggi evento", "Elimina evento"), verificate che sia selezionata la
    credenziale `Google Calendar agenda@`. Se n8n non la collega da sola, selezionatela a mano.
 3. I workflow vengono importati **disattivati**. Attivateli solo dopo i test qui sotto.
+   I file impostano già, in *Workflow settings*, di **non salvare i dati delle esecuzioni**
+   (`saveDataSuccessExecution: "none"`, `saveDataErrorExecution: "none"`,
+   `saveManualExecutions: false`, `saveExecutionProgress: false`): email e orari dei colleghi non
+   restano nel database di n8n. Dopo l'importazione controllate che queste impostazioni siano
+   rimaste così. Per il debug potete riattivarle temporaneamente, poi rimettetele a "non salvare".
 4. Nell'app, impostate `N8N_BASE_URL` all'URL base dell'istanza (per esempio
    `https://<istanza>.app.n8n.cloud`) e `N8N_WEBHOOK_SECRET` allo stesso valore di
    `AGENDA_WEBHOOK_SECRET`.
@@ -99,6 +104,7 @@ tre Code node. Il test `src/lib/n8n/workflows.test.ts` fallisce se i testi non c
 Se esportate di nuovo un workflow da n8n per aggiornare questi file:
 
 - lasciate `"active": false`;
+- lasciate in `settings` le quattro impostazioni che disattivano il salvataggio delle esecuzioni;
 - in `credentials` lasciate solo `{"googleCalendarOAuth2Api": {"name": "Google Calendar agenda@"}}`,
   eliminando l'`id`.
 
@@ -117,6 +123,7 @@ npx vitest run src/lib/n8n
   - percorsi dei webhook uguali a quelli di `client.ts`;
   - "Verifica firma" come primo nodo dopo il webhook;
   - credenziali presenti solo come nome;
+  - salvataggio dei dati delle esecuzioni disattivato;
   - ogni ramo che termina con una risposta.
 
   Esegue anche in locale il codice dei Code node, per esempio per controllare che non escano titoli,
