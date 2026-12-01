@@ -39,6 +39,8 @@ export function findFreeSlots(input: FindFreeSlotsInput): Interval[] {
   const limit = input.limit ?? 3;
   const stepMs = (input.stepMinutes ?? 30) * MINUTE_MS;
   const durationMs = durationMinutes * MINUTE_MS;
+  // Durata o passo non positivi: nessuno slot sensato (e con passo 0 il ciclo non finirebbe).
+  if (!(durationMs > 0) || !(stepMs > 0)) return [];
   const closed = new Set(closures);
   const slots: Interval[] = [];
 

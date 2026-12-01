@@ -110,6 +110,14 @@ export function buildTools(deps: Deps, user: User) {
       inputSchema: z.object({}),
       execute: async () => {
         const list = await deps.repo.listColleagues();
+        await deps.repo.audit({
+          actorId: user.id,
+          actorEmail: user.email,
+          action: "colleagues_listed",
+          targetType: "colleagues",
+          targetId: null,
+          details: { count: list.length },
+        });
         return { colleagues: list.map((c) => ({ name: c.fullName, email: c.email })) };
       },
     }),

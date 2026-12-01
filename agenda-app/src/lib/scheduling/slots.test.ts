@@ -33,6 +33,22 @@ describe("findFreeSlots", () => {
     ]);
   });
 
+  it.each([
+    ["durata 0", { durationMinutes: 0 }],
+    ["durata negativa", { durationMinutes: -30 }],
+    ["step 0", { stepMinutes: 0 }],
+    ["step negativo", { stepMinutes: -15 }],
+  ])("%s → [] (nessun ciclo infinito)", (_n, over) => {
+    const r = findFreeSlots({
+      ...base,
+      busy: {},
+      from: d("2026-11-26T08:00:00Z"),
+      to: d("2026-11-26T12:00:00Z"),
+      ...over,
+    });
+    expect(r).toEqual([]);
+  });
+
   it("weekend, festivi e chiusure danno []", () => {
     const common = { ...base, busy: {} };
     expect(findFreeSlots({ ...common, from: d("2026-11-28T00:00:00Z"), to: d("2026-11-29T23:00:00Z") })).toEqual([]); // sab-dom

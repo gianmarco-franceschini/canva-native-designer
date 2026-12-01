@@ -135,6 +135,20 @@ describe("buildTools", () => {
     });
   });
 
+  it("list_colleagues: scrive l'audit con il solo conteggio", async () => {
+    const { deps, repo } = fakeDeps();
+    await run(buildTools(deps, user).list_colleagues, {});
+    expect(repo.audit).toHaveBeenCalledTimes(1);
+    expect(repo.audit).toHaveBeenCalledWith({
+      actorId: user.id,
+      actorEmail: user.email,
+      action: "colleagues_listed",
+      targetType: "colleagues",
+      targetId: null,
+      details: { count: colleagues.length },
+    });
+  });
+
   it("check_availability: occupato in ora di Roma, nessun titolo", async () => {
     const { deps } = fakeDeps(async () => ({
       busy: {
