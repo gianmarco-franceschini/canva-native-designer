@@ -36,6 +36,10 @@ Se Google restituisce un errore o non risponde, il workflow risponde
   `{error: "<motivo>"}` al posto di `busy`. L'app lo considera occupato per tutto l'intervallo.
 - **create-event**: richiesta
   `{requestId, title, description, start, end, organizerEmail, attendeeEmails, allowConflict}`.
+  `organizerEmail` è l'email di chi ha fatto la richiesta; `attendeeEmails` contiene gli ID dei
+  calendari dei partecipanti (l'email, oppure per un collega demo l'ID di un calendario
+  secondario come `xxxx@group.calendar.google.com`). Anche `emails` del freebusy sono ID di
+  calendario.
   1. Il workflow cerca sul calendario condiviso un evento con
      `privateExtendedProperty=agendaRequestId=<requestId>`. Se lo trova, lo restituisce: chiamare
      due volte con lo stesso `requestId` crea un solo evento.

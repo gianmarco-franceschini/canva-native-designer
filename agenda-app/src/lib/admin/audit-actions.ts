@@ -12,6 +12,7 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   colleagues_listed: "Elenco colleghi consultato",
   chat_message: "Messaggio all'assistente",
   user_added: "Utente aggiunto",
+  demo_colleague_added: "Collega demo aggiunto",
   user_deactivated: "Utente disattivato",
   user_reactivated: "Utente riattivato",
   user_role_changed: "Ruolo modificato",

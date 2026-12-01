@@ -36,6 +36,29 @@ const addUserSchema = z.object({
   role: roleSchema,
 });
 
+/** Stessa regola del check `allowed_users_calendar_id_check`: niente spazi, `/`, URL o valori enormi. */
+const CALENDAR_ID_PATTERN = /^[A-Za-z0-9._@+-]{3,254}$/;
+
+const addDemoColleagueSchema = z.object({
+  fullName: z.string().trim().min(1).max(120),
+  calendarId: z.string().trim().regex(CALENDAR_ID_PATTERN).toLowerCase(),
+});
+
+const DEMO_DOMAIN = "agenda.local";
+const MAX_SLUG = 40;
+
+/** Nome → slug ASCII minuscolo ("Niccolò D'Àlvarez" → "niccolo-d-alvarez"). */
+function demoSlug(fullName: string): string {
+  const slug = fullName
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .slice(0, MAX_SLUG)
+    .replace(/^-+|-+$/g, "");
+  return slug || "collega";
+}
+
 const workHoursSchema = z
   .object({
     days: z.array(z.number().int().min(1).max(7)).min(1).max(7),
@@ -108,6 +131,47 @@ export async function addAllowedUser(input: {
 }
 
 /**
+ * Collega demo: una persona della rubrica senza accesso (`can_login = false`) collegata a un
+ * calendario Google secondario. Email interna `demo+<slug>@agenda.local`, unica (-2, -3, …).
+ */
+export async function addDemoColleague(input: {
+  fullName: string;
+  calendarId: string;
+}): Promise<ActionResult> {
+  const admin = await requireAdmin();
+  const parsed = addDemoColleagueSchema.safeParse(input);
+  if (!parsed.success) return fail(MSG_INVALID);
+  const { fullName, calendarId } = parsed.data;
+
+  const db = await createServerSupabase();
+  const slug = demoSlug(fullName);
+  // Lo slug contiene solo [a-z0-9-]: nessun carattere jolly di LIKE oltre al % voluto.
+  const taken = await db
+    .from("allowed_users")
+    .select("email")
+    .like("email", `demo+${slug}%@${DEMO_DOMAIN}`);
+  if (taken.error) return dbFailure("addDemoColleague", taken.error);
+  const used = new Set((taken.data ?? []).map((r) => r.email));
+  let email = `demo+${slug}@${DEMO_DOMAIN}`;
+  for (let n = 2; used.has(email); n++) email = `demo+${slug}-${n}@${DEMO_DOMAIN}`;
+
+  const { error } = await db.from("allowed_users").insert({
+    email,
+    full_name: fullName,
+    role: "user",
+    active: true,
+    can_login: false,
+    calendar_id: calendarId,
+  });
+  if (error) {
+    if (error.code === "23505") return fail("Collega già presente, riprova.");
+    return dbFailure("addDemoColleague", error);
+  }
+  await audit(admin, db, "demo_colleague_added", "allowed_user", email, { calendarId });
+  return done();
+}
+
+/**
  * Cancella le sessioni Supabase dell'utente (refresh token compresi). Vero se non ne
  * restano: anche quando l'utente non è mai entrato (nessun profilo).
  */
@@ -169,14 +233,24 @@ export async function setUserRole(email: string, role: "user" | "admin"): Promis
   }
 
   const db = await createServerSupabase();
-  const { data, error } = await db
-    .from("allowed_users")
-    .update({ role: parsed.data.role })
-    .eq("email", target)
-    .select("email")
-    .maybeSingle();
+  let update = db.from("allowed_users").update({ role: parsed.data.role }).eq("email", target);
+  // Un collega demo (senza accesso) non diventa mai admin: filtro nello stesso UPDATE.
+  if (parsed.data.role === "admin") update = update.eq("can_login", true);
+  const { data, error } = await update.select("email").maybeSingle();
   if (error) return dbFailure("setUserRole", error);
-  if (!data) return fail("Utente non trovato.");
+  if (!data) {
+    if (parsed.data.role === "admin") {
+      const row = await db
+        .from("allowed_users")
+        .select("email, can_login")
+        .eq("email", target)
+        .maybeSingle();
+      if (row.data && !row.data.can_login) {
+        return fail("Un collega demo non può diventare amministratore.");
+      }
+    }
+    return fail("Utente non trovato.");
+  }
   await audit(admin, db, "user_role_changed", "allowed_user", target, { role: parsed.data.role });
   return done();
 }

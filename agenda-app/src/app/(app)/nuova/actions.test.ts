@@ -6,7 +6,11 @@ const m = vi.hoisted(() => ({
   requireUser: vi.fn(),
   propose: vi.fn(),
   deps: {
-    repo: { listColleagues: async () => [{ email: "giulia@azienda.it", fullName: "Giulia Bianchi" }] },
+    repo: {
+      listColleagues: async () => [
+        { email: "giulia@azienda.it", fullName: "Giulia Bianchi", calendarId: "giulia@azienda.it" },
+      ],
+    },
   },
 }));
 

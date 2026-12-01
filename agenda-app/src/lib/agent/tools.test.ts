@@ -7,11 +7,14 @@ import { DEFAULT_WORK_HOURS } from "@/lib/scheduling/types";
 import { buildTools } from "./tools";
 
 const user: User = { id: "u1", email: "anna@example.com", fullName: "Anna Rossi" };
+const AULA_CAL = "aula123@group.calendar.google.com";
 const colleagues = [
-  { email: "anna@example.com", fullName: "Anna Rossi" },
-  { email: "giulia@example.com", fullName: "Giulia Bianchi" },
-  { email: "marco@example.com", fullName: "Marco Verdi" },
-  { email: "marco.neri@example.com", fullName: "Marco Neri" },
+  { email: "anna@example.com", fullName: "Anna Rossi", calendarId: "anna@example.com" },
+  { email: "giulia@example.com", fullName: "Giulia Bianchi", calendarId: "giulia@example.com" },
+  { email: "marco@example.com", fullName: "Marco Verdi", calendarId: "marco@example.com" },
+  { email: "marco.neri@example.com", fullName: "Marco Neri", calendarId: "marco.neri@example.com" },
+  // collega demo: senza accesso, collegato a un calendario secondario
+  { email: "demo+aula@agenda.local", fullName: "Aula Riunioni", calendarId: AULA_CAL },
 ];
 
 function fakeDeps(freeBusy?: N8nClient["freeBusy"]) {
@@ -127,12 +130,13 @@ describe("buildTools", () => {
     });
   });
 
-  it("list_colleagues: solo nome ed email", async () => {
+  it("list_colleagues: solo nome ed email, mai l'ID del calendario", async () => {
     const tools = buildTools(fakeDeps().deps, user);
     const out = await run(tools.list_colleagues, {});
     expect(out).toEqual({
       colleagues: colleagues.map((c) => ({ name: c.fullName, email: c.email })),
     });
+    expect(JSON.stringify(out)).not.toContain(AULA_CAL);
   });
 
   it("list_colleagues: scrive l'audit con il solo conteggio", async () => {
@@ -310,6 +314,36 @@ describe("buildTools", () => {
         },
       ]);
       expect(out.unreadable).toEqual(["marco@example.com"]);
+    });
+
+    it("collega demo: occupato letto sul suo calendario, conflitto con nome ed email", async () => {
+      const freeBusy = vi.fn(async (ids: string[]) => ({
+        busy: Object.fromEntries(
+          ids.map((id) => [
+            id,
+            id === AULA_CAL
+              ? [{ start: new Date("2026-11-27T09:15:00Z"), end: new Date("2026-11-27T09:45:00Z") }]
+              : [],
+          ]),
+        ),
+        unreadable: [],
+      }));
+      const { deps } = fakeDeps(freeBusy);
+      const out = await run(buildTools(deps, user).propose_event, {
+        ...input,
+        attendees: ["Aula Riunioni"],
+      });
+      expect(freeBusy.mock.calls[0][0]).toEqual(["anna@example.com", AULA_CAL]);
+      expect(out.attendees).toEqual([{ email: "demo+aula@agenda.local", name: "Aula Riunioni" }]);
+      expect(out.conflicts).toEqual([
+        {
+          email: "demo+aula@agenda.local",
+          name: "Aula Riunioni",
+          start: "2026-11-27T10:15:00.000+01:00",
+          end: "2026-11-27T10:45:00.000+01:00",
+        },
+      ]);
+      expect(JSON.stringify(out)).not.toContain(AULA_CAL);
     });
 
     it("input non valido per il servizio → errore", async () => {

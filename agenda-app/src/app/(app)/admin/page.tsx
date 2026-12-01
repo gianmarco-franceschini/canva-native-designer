@@ -56,7 +56,10 @@ export default async function AdminPage({
   if (action) auditQuery = auditQuery.eq("action", action);
 
   const [users, settings, closures, audit] = await Promise.all([
-    supabase.from("allowed_users").select("email, full_name, role, active").order("full_name"),
+    supabase
+      .from("allowed_users")
+      .select("email, full_name, role, active, can_login, calendar_id")
+      .order("full_name"),
     supabase.from("app_settings").select("work_hours").eq("id", 1).maybeSingle(),
     supabase.from("closures").select("day, label").gte("day", dayKeyFmt.format(new Date())).order("day"),
     auditQuery,
@@ -70,6 +73,8 @@ export default async function AdminPage({
     fullName: u.full_name,
     role: u.role === "admin" ? "admin" : "user",
     active: u.active,
+    canLogin: u.can_login,
+    calendarId: u.calendar_id,
   }));
 
   return (

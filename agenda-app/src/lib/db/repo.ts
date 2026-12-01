@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import type { Colleague } from "@/lib/people";
 import type { WorkHours } from "@/lib/scheduling/types";
 import type { Database, Json } from "./types";
 
@@ -53,7 +54,8 @@ export class ConversationNotFoundError extends Error {
 export const CHAT_MESSAGE_ACTION = "chat_message";
 
 export type Repo = {
-  listColleagues(): Promise<{ email: string; fullName: string }[]>;
+  /** Persone attive della rubrica (utenti e colleghi demo) con il calendario da usare. */
+  listColleagues(): Promise<Colleague[]>;
   getSettings(): Promise<{ workHours: WorkHours; closures: string[] }>;
   insertRequest(r: NewRequest): Promise<EventRequest>;
   getRequest(id: string, userId: string): Promise<EventRequest | null>;
@@ -141,7 +143,12 @@ export function createSupabaseRepo(userClient: DbClient, serviceClient: DbClient
     async listColleagues() {
       const { data, error } = await userClient.rpc("list_colleagues");
       if (error) fail("listColleagues", error);
-      return (data ?? []).map((c) => ({ email: c.email, fullName: c.full_name }));
+      // Minuscolo come nel resto del percorso verso n8n (client.ts normalizza gli id).
+      return (data ?? []).map((c) => ({
+        email: c.email,
+        fullName: c.full_name,
+        calendarId: (c.calendar_id ?? c.email).toLowerCase(),
+      }));
     },
 
     async getSettings() {

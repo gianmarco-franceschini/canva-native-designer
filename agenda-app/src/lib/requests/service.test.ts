@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, type Mock } from "vitest";
 import type { AuditEntry, EventRequest, Repo, RequestStatus } from "@/lib/db/repo";
 import { N8nError, type N8nClient } from "@/lib/n8n/client";
+import type { Colleague } from "@/lib/people";
 import {
   cancelRequest,
   checkAvailability,
@@ -13,21 +14,21 @@ import {
 
 const NOW = new Date("2030-03-04T08:00:00Z"); // lunedì 09:00 a Roma
 const user: User = { id: "u1", email: "anna@azienda.it", fullName: "Anna Rossi" };
-const colleagues = [
-  { email: "anna@azienda.it", fullName: "Anna Rossi" },
-  { email: "giulia@azienda.it", fullName: "Giulia Bianchi" },
-  { email: "marco@azienda.it", fullName: "Marco Verdi" },
-  { email: "marco2@azienda.it", fullName: "Marco Neri" },
+const colleagues: Colleague[] = [
+  { email: "anna@azienda.it", fullName: "Anna Rossi", calendarId: "anna@azienda.it" },
+  { email: "giulia@azienda.it", fullName: "Giulia Bianchi", calendarId: "giulia@azienda.it" },
+  { email: "marco@azienda.it", fullName: "Marco Verdi", calendarId: "marco@azienda.it" },
+  { email: "marco2@azienda.it", fullName: "Marco Neri", calendarId: "marco2@azienda.it" },
 ];
 const start = new Date("2030-03-05T09:00:00Z");
 const end = new Date("2030-03-05T10:00:00Z");
 
-function fakeRepo() {
+function fakeRepo(people: Colleague[]) {
   const rows = new Map<string, EventRequest>();
   const audits: AuditEntry[] = [];
   let seq = 0;
   const repo: Repo = {
-    listColleagues: async () => colleagues,
+    listColleagues: async () => people,
     getSettings: async () => ({
       workHours: {
         days: [1, 2, 3, 4, 5],
@@ -76,8 +77,8 @@ function fakeRepo() {
   return { repo, rows, audits };
 }
 
-function setup(overrides: Partial<N8nClient> = {}) {
-  const { repo, rows, audits } = fakeRepo();
+function setup(overrides: Partial<N8nClient> = {}, people: Colleague[] = colleagues) {
+  const { repo, rows, audits } = fakeRepo(people);
   const n8n: Record<keyof N8nClient, Mock> = {
     freeBusy: vi.fn(async (emails: string[]) => ({
       busy: Object.fromEntries(emails.map((e) => [e, []])),
@@ -440,5 +441,148 @@ describe("cancelRequest", () => {
     await cancelRequest(s.deps, user, req.id);
     expect((await cancelRequest(s.deps, user, req.id)).status).toBe("error");
     expect((await cancelRequest(s.deps, { ...user, id: "u2" }, req.id)).status).toBe("error");
+  });
+});
+
+// ------------------------------------------------- colleghi demo (calendari secondari)
+
+describe("colleghi collegati a un calendario", () => {
+  const AULA_CAL = "aula123@group.calendar.google.com";
+  const aula: Colleague = { email: "demo+aula@agenda.local", fullName: "Aula Riunioni", calendarId: AULA_CAL };
+  const people = [...colleagues, aula];
+  const aulaBusy = [{ start: new Date("2030-03-05T09:15:00Z"), end: new Date("2030-03-05T09:45:00Z") }];
+  /** FreeBusy finto: risponde per calendarId, come fa n8n. */
+  const fbByCalendar = (busy: Record<string, typeof aulaBusy>, unreadable: string[] = []) =>
+    vi.fn(async (ids: string[]) => ({
+      busy: Object.fromEntries(ids.map((id) => [id, busy[id] ?? []])),
+      unreadable: ids.filter((id) => unreadable.includes(id)),
+    }));
+  const noCalendarIds = (value: unknown) =>
+    expect(JSON.stringify(value)).not.toContain("group.calendar.google.com");
+
+  it("proposeEvent: freeBusy riceve i calendarId; conflitti e snapshot restituiti per email", async () => {
+    const s = setup({ freeBusy: fbByCalendar({ [AULA_CAL]: aulaBusy }) }, people);
+    const r = await proposeEvent(s.deps, user, { ...proposal, attendees: ["Aula Riunioni", "Giulia"] });
+    expect(r.status).toBe("proposed");
+    if (r.status !== "proposed") return;
+    expect(s.n8n.freeBusy.mock.calls[0][0]).toEqual(["anna@azienda.it", AULA_CAL, "giulia@azienda.it"]);
+    expect(r.conflicts).toEqual([{ email: "demo+aula@agenda.local", ...aulaBusy[0] }]);
+    expect(r.request.attendeeEmails).toEqual(["demo+aula@agenda.local", "giulia@azienda.it"]);
+    expect(r.request.conflictSnapshot).toEqual({
+      conflicts: [
+        {
+          email: "demo+aula@agenda.local",
+          start: "2030-03-05T09:15:00.000Z",
+          end: "2030-03-05T09:45:00.000Z",
+        },
+      ],
+      unreadable: [],
+    });
+    noCalendarIds(r);
+  });
+
+  it("calendario illeggibile: unreadable riporta l'email della persona", async () => {
+    const s = setup({ freeBusy: fbByCalendar({}, [AULA_CAL]) }, people);
+    const r = await checkAvailability(s.deps, user, { attendees: ["Aula"], from: start, to: end });
+    expect(r.unreadable).toEqual(["demo+aula@agenda.local"]);
+    expect(Object.keys(r.busy).sort()).toEqual(["anna@azienda.it", "demo+aula@agenda.local"]);
+    noCalendarIds(r);
+  });
+
+  it("checkAvailability / suggestSlots: occupati indicizzati per email, slot calcolati sul calendario", async () => {
+    const s = setup({ freeBusy: fbByCalendar({ [AULA_CAL]: aulaBusy }) }, people);
+    const a = await checkAvailability(s.deps, user, { attendees: ["Aula"], from: start, to: end });
+    expect(a.busy).toEqual({ "anna@azienda.it": [], "demo+aula@agenda.local": aulaBusy });
+    noCalendarIds(a);
+
+    const r = await suggestSlots(s.deps, user, {
+      attendees: ["demo+aula@agenda.local"],
+      durationMinutes: 30,
+      from: new Date("2030-03-05T09:00:00Z"),
+      to: new Date("2030-03-05T10:30:00Z"),
+    });
+    expect(s.n8n.freeBusy.mock.calls[1][0]).toEqual(["anna@azienda.it", AULA_CAL]);
+    // 09:00 e 09:30 si sovrappongono all'impegno dell'aula (09:15–09:45): primo slot alle 10:00.
+    expect(r.slots.map((x) => x.start.toISOString())).toEqual(["2030-03-05T10:00:00.000Z"]);
+    expect(Object.keys(r.busy).sort()).toEqual(["anna@azienda.it", "demo+aula@agenda.local"]);
+    noCalendarIds(r);
+  });
+
+  it("il richiedente con calendar_id: letto sul suo calendario, restituito con la sua email", async () => {
+    const MY_CAL = "anna-cal@group.calendar.google.com";
+    const me = { ...colleagues[0], calendarId: MY_CAL };
+    const s = setup({ freeBusy: fbByCalendar({ [MY_CAL]: aulaBusy }) }, [me, ...colleagues.slice(1)]);
+    const r = await proposeEvent(s.deps, user, proposal);
+    if (r.status !== "proposed") throw new Error("expected proposed");
+    expect(s.n8n.freeBusy.mock.calls[0][0]).toEqual([MY_CAL, "giulia@azienda.it"]);
+    expect(r.conflicts.map((c) => c.email)).toEqual(["anna@azienda.it"]);
+  });
+
+  it("confirmRequest: invitati = calendarId, organizzatore = email reale; conflitti per email", async () => {
+    const s = setup(
+      {
+        createEvent: vi.fn(async () => ({
+          status: "conflict" as const,
+          busy: { [AULA_CAL]: aulaBusy, "anna@azienda.it": aulaBusy },
+        })),
+      },
+      people,
+    );
+    const p = await proposeEvent(s.deps, user, { ...proposal, attendees: ["Aula", "Giulia"] });
+    if (p.status !== "proposed") throw new Error("expected proposed");
+    const r = await confirmRequest(s.deps, user, p.request.id, false);
+    expect(s.n8n.createEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        organizerEmail: "anna@azienda.it",
+        attendeeEmails: [AULA_CAL, "giulia@azienda.it"],
+      }),
+    );
+    expect(r.status).toBe("conflict");
+    if (r.status !== "conflict") return;
+    expect(r.conflicts.map((c) => c.email).sort()).toEqual(["anna@azienda.it", "demo+aula@agenda.local"]);
+    noCalendarIds(r);
+  });
+
+  it("due persone con lo stesso calendario: proposta rifiutata senza chiamare n8n", async () => {
+    const twin: Colleague = { email: "demo+bis@agenda.local", fullName: "Aula Bis", calendarId: AULA_CAL };
+    const s = setup({}, [...people, twin]);
+    const r = await proposeEvent(s.deps, user, { ...proposal, attendees: ["Aula Riunioni", "Aula Bis"] });
+    expect(r).toMatchObject({ status: "invalid_input", message: expect.stringContaining("calendario") });
+    expect(s.n8n.freeBusy).not.toHaveBeenCalled();
+    expect(s.rows.size).toBe(0);
+  });
+
+  it("collega con il calendario del richiedente: proposta rifiutata", async () => {
+    const mine: Colleague = { email: "demo+io@agenda.local", fullName: "Specchio", calendarId: "anna@azienda.it" };
+    const s = setup({}, [...colleagues, mine]);
+    const r = await proposeEvent(s.deps, user, { ...proposal, attendees: ["Specchio"] });
+    expect(r.status).toBe("invalid_input");
+    expect(s.n8n.freeBusy).not.toHaveBeenCalled();
+  });
+
+  it("collega disattivato: escluso da rubrica e slot (ignoto), nessuna chiamata n8n", async () => {
+    // list_colleagues() restituisce solo le righe attive: il collega disattivato non c'è.
+    const s = setup({}, colleagues);
+    const a = await suggestSlots(s.deps, user, {
+      attendees: ["Aula Riunioni"],
+      durationMinutes: 30,
+      from: start,
+      to: end,
+    });
+    expect(a).toMatchObject({ slots: [], busy: {}, unknown: ["Aula Riunioni"] });
+    const p = await proposeEvent(s.deps, user, { ...proposal, attendees: ["demo+aula@agenda.local"] });
+    expect(p).toMatchObject({ status: "invalid_attendees", unknown: ["demo+aula@agenda.local"] });
+    expect(s.n8n.freeBusy).not.toHaveBeenCalled();
+  });
+
+  it("collega disattivato dopo la proposta: conferma rifiutata, nessun invito, resta pending", async () => {
+    const s = setup({}, people);
+    const p = await proposeEvent(s.deps, user, { ...proposal, attendees: ["Aula", "Giulia"] });
+    if (p.status !== "proposed") throw new Error("expected proposed");
+    s.repo.listColleagues = async () => colleagues;
+    const r = await confirmRequest(s.deps, user, p.request.id, false);
+    expect(r).toMatchObject({ status: "error", message: expect.stringContaining("rubrica") });
+    expect(s.n8n.createEvent).not.toHaveBeenCalled();
+    expect(s.rows.get(p.request.id)!.status).toBe("pending");
   });
 });

@@ -1,10 +1,19 @@
 "use client";
 
 import { useId, useState } from "react";
-import { addAllowedUser, setUserActive, setUserRole } from "@/app/(app)/admin/actions";
+import { addAllowedUser, addDemoColleague, setUserActive, setUserRole } from "@/app/(app)/admin/actions";
 import { ActionError, useAdminAction } from "./use-admin-action";
 
-export type AdminUserRow = { email: string; fullName: string; role: "user" | "admin"; active: boolean };
+export type AdminUserRow = {
+  email: string;
+  fullName: string;
+  role: "user" | "admin";
+  active: boolean;
+  /** false = collega demo: è in rubrica ma non può accedere. */
+  canLogin: boolean;
+  /** Calendario Google della persona; null = quello dell'email. */
+  calendarId: string | null;
+};
 
 const fieldClass =
   "min-h-11 rounded-[10px] border border-[#CBD1DA] bg-white px-3 text-[15px] focus:border-[#1F4FC7] focus:outline-none";
@@ -74,10 +83,73 @@ function AddUserForm({ onDone }: { onDone: () => void }) {
   );
 }
 
+function AddDemoColleagueForm({ onDone }: { onDone: () => void }) {
+  const ids = { name: useId(), calendar: useId(), hint: useId() };
+  const [fullName, setFullName] = useState("");
+  const [calendarId, setCalendarId] = useState("");
+  const { pending, error, run } = useAdminAction();
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        run(() => addDemoColleague({ fullName, calendarId }), onDone);
+      }}
+      className="flex flex-col gap-3 rounded-[10px] bg-[#F5F6F8] p-4"
+    >
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={ids.name} className="text-sm font-semibold">
+            Nome del collega
+          </label>
+          <input id={ids.name} required maxLength={120} value={fullName} onChange={(e) => setFullName(e.target.value)} className={fieldClass} />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={ids.calendar} className="text-sm font-semibold">
+            ID calendario Google
+          </label>
+          <input
+            id={ids.calendar}
+            required
+            minLength={3}
+            maxLength={254}
+            pattern="[A-Za-z0-9._@+\-]{3,254}"
+            placeholder="xxxx@group.calendar.google.com"
+            aria-describedby={ids.hint}
+            value={calendarId}
+            onChange={(e) => setCalendarId(e.target.value)}
+            className={fieldClass}
+          />
+        </div>
+      </div>
+      <p id={ids.hint} className="m-0 text-[13px] text-[#5B626D]">
+        Il collega demo non può accedere: la sua disponibilità si legge da questo calendario
+        (Google Calendar → Impostazioni del calendario → ID calendario).
+      </p>
+      <ActionError message={error} />
+      <div className="flex gap-2">
+        <button
+          type="submit"
+          disabled={pending}
+          className="min-h-11 rounded-[10px] bg-[#1F4FC7] px-4 text-sm font-semibold text-white hover:bg-[#163B96] disabled:opacity-60"
+        >
+          Aggiungi
+        </button>
+        <button type="button" onClick={onDone} className="min-h-11 rounded-[10px] border border-[#CBD1DA] bg-white px-4 text-sm">
+          Chiudi
+        </button>
+      </div>
+    </form>
+  );
+}
+
 function UserRow({ user, isSelf }: { user: AdminUserRow; isSelf: boolean }) {
   const { pending, error, run } = useAdminAction();
   const deactivate = () => {
-    if (window.confirm(`Disattivare ${user.fullName}? Le sue sessioni verranno chiuse.`)) {
+    const effect = user.canLogin
+      ? "Le sue sessioni verranno chiuse."
+      : "Non comparirà più nella rubrica né nella ricerca degli orari.";
+    if (window.confirm(`Disattivare ${user.fullName}? ${effect}`)) {
       run(() => setUserActive(user.email, false));
     }
   };
@@ -89,8 +161,15 @@ function UserRow({ user, isSelf }: { user: AdminUserRow; isSelf: boolean }) {
           {isSelf && <span className="text-[#5B626D]"> (tu)</span>}
         </td>
         <td className="px-2 py-3 text-[#3D434D]">{user.email}</td>
+        <td className="break-all px-2 py-3 text-[#3D434D]">
+          {user.calendarId ?? <span className="text-[#5B626D]">Dall&apos;email</span>}
+        </td>
         <td className="px-2 py-3">
-          {user.role === "admin" ? (
+          {!user.canLogin ? (
+            <span title="Senza accesso" className="rounded-md bg-[#F1EDE4] px-2 py-1 font-semibold text-[#6B5A2E]">
+              Collega demo
+            </span>
+          ) : user.role === "admin" ? (
             <span className="rounded-md bg-[#EAF0FC] px-2 py-1 font-semibold text-[#1F4FC7]">Admin</span>
           ) : (
             "Utente"
@@ -99,14 +178,16 @@ function UserRow({ user, isSelf }: { user: AdminUserRow; isSelf: boolean }) {
         <td className={`px-2 py-3 ${user.active ? "" : "text-[#5B626D]"}`}>{user.active ? "Attivo" : "Disattivato"}</td>
         <td className="px-2 py-3">
           <div className="flex flex-wrap justify-end gap-1.5">
-            <button
-              type="button"
-              disabled={pending || isSelf}
-              onClick={() => run(() => setUserRole(user.email, user.role === "admin" ? "user" : "admin"))}
-              className={smallButton}
-            >
-              {user.role === "admin" ? "Rendi utente" : "Rendi admin"}
-            </button>
+            {user.canLogin && (
+              <button
+                type="button"
+                disabled={pending || isSelf}
+                onClick={() => run(() => setUserRole(user.email, user.role === "admin" ? "user" : "admin"))}
+                className={smallButton}
+              >
+                {user.role === "admin" ? "Rendi utente" : "Rendi admin"}
+              </button>
+            )}
             {user.active ? (
               <button type="button" disabled={pending || isSelf} onClick={deactivate} className={smallButton}>
                 Disattiva
@@ -121,7 +202,7 @@ function UserRow({ user, isSelf }: { user: AdminUserRow; isSelf: boolean }) {
       </tr>
       {error && (
         <tr>
-          <td colSpan={5} className="px-2 pb-3">
+          <td colSpan={6} className="px-2 pb-3">
             <ActionError message={error} />
           </td>
         </tr>
@@ -131,7 +212,7 @@ function UserRow({ user, isSelf }: { user: AdminUserRow; isSelf: boolean }) {
 }
 
 export function UsersPanel({ users, selfEmail }: { users: AdminUserRow[]; selfEmail: string }) {
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState<"user" | "demo" | null>(null);
   return (
     <section
       aria-label="Utenti ammessi"
@@ -142,22 +223,33 @@ export function UsersPanel({ users, selfEmail }: { users: AdminUserRow[]; selfEm
           Utenti ammessi <span className="font-normal text-[#5B626D]">· {users.length}</span>
         </h2>
         {!adding && (
-          <button
-            type="button"
-            onClick={() => setAdding(true)}
-            className="min-h-11 rounded-[10px] bg-[#1F4FC7] px-4 text-sm font-semibold text-white hover:bg-[#163B96]"
-          >
-            Aggiungi utente
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setAdding("demo")}
+              className="min-h-11 rounded-[10px] border border-[#CBD1DA] bg-white px-4 text-sm font-semibold hover:bg-[#F5F6F8]"
+            >
+              Aggiungi collega demo
+            </button>
+            <button
+              type="button"
+              onClick={() => setAdding("user")}
+              className="min-h-11 rounded-[10px] bg-[#1F4FC7] px-4 text-sm font-semibold text-white hover:bg-[#163B96]"
+            >
+              Aggiungi utente
+            </button>
+          </div>
         )}
       </div>
-      {adding && <AddUserForm onDone={() => setAdding(false)} />}
+      {adding === "user" && <AddUserForm onDone={() => setAdding(null)} />}
+      {adding === "demo" && <AddDemoColleagueForm onDone={() => setAdding(null)} />}
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[560px] border-collapse text-sm">
+        <table className="w-full min-w-[680px] border-collapse text-sm">
           <thead>
             <tr className="border-b border-[#E3E6EB] text-left text-[#5B626D]">
               <th className="px-2 py-2.5 font-semibold">Nome</th>
               <th className="px-2 py-2.5 font-semibold">Email</th>
+              <th className="px-2 py-2.5 font-semibold">Calendario</th>
               <th className="px-2 py-2.5 font-semibold">Ruolo</th>
               <th className="px-2 py-2.5 font-semibold">Stato</th>
               <th className="px-2 py-2.5 font-semibold">

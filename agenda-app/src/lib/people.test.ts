@@ -39,6 +39,25 @@ describe("resolveAttendees", () => {
     expect(r).toEqual({ emails: ["giulia@d.it"], unknown: ["Paolo", "ex@d.it"], ambiguous: [] });
   });
 
+  it("collega demo: si risolve per nome o email, mai per ID calendario", () => {
+    const demo = {
+      email: "demo+aula@agenda.local",
+      fullName: "Aula Riunioni",
+      calendarId: "abc123@group.calendar.google.com",
+    };
+    const people = [...colleagues.map((c) => ({ ...c, calendarId: c.email })), demo];
+    expect(resolveAttendees(["Aula Riunioni", "demo+aula@agenda.local"], "anna@d.it", people)).toEqual({
+      emails: ["demo+aula@agenda.local"],
+      unknown: [],
+      ambiguous: [],
+    });
+    expect(resolveAttendees(["abc123@group.calendar.google.com"], "anna@d.it", people)).toEqual({
+      emails: [],
+      unknown: ["abc123@group.calendar.google.com"],
+      ambiguous: [],
+    });
+  });
+
   it("il richiedente indicato per nome viene rimosso senza finire in unknown", () => {
     expect(resolveAttendees(["Anna"], "anna@d.it", colleagues)).toEqual({
       emails: [],

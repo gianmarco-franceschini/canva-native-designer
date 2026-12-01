@@ -1,4 +1,9 @@
-export type Colleague = { email: string; fullName: string };
+/**
+ * Persona della rubrica. `calendarId` è il calendario Google da leggere e invitare
+ * (`calendar_id` della rubrica, altrimenti l'email): resta dentro il service, all'esterno
+ * le persone si identificano sempre per email.
+ */
+export type Colleague = { email: string; fullName: string; calendarId: string };
 
 export type ResolvedAttendees = {
   emails: string[];
@@ -17,7 +22,7 @@ const firstName = (fullName: string) => norm(fullName).split(" ")[0] ?? "";
 export function resolveAttendees(
   input: string[],
   requesterEmail: string,
-  colleagues: Colleague[],
+  colleagues: Pick<Colleague, "email" | "fullName">[],
 ): ResolvedAttendees {
   const requester = norm(requesterEmail);
   const emails: string[] = [];

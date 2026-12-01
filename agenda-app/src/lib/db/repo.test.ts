@@ -138,11 +138,26 @@ describe("createSupabaseRepo", () => {
     ]);
   });
 
-  it("listColleagues: chiama list_colleagues() con il client utente", async () => {
-    const user = fakeClient({ data: [{ email: "giulia@d.it", full_name: "Giulia Bianchi" }] });
+  it("listColleagues: chiama list_colleagues() con il client utente; calendarId = calendar_id ?? email", async () => {
+    const user = fakeClient({
+      data: [
+        { email: "giulia@d.it", full_name: "Giulia Bianchi", calendar_id: null },
+        {
+          email: "demo+aula@agenda.local",
+          full_name: "Aula Riunioni",
+          calendar_id: "Abc123@group.calendar.google.com",
+        },
+      ],
+    });
     const service = fakeClient({});
     expect(await createSupabaseRepo(user.client, service.client).listColleagues()).toEqual([
-      { email: "giulia@d.it", fullName: "Giulia Bianchi" },
+      { email: "giulia@d.it", fullName: "Giulia Bianchi", calendarId: "giulia@d.it" },
+      {
+        email: "demo+aula@agenda.local",
+        fullName: "Aula Riunioni",
+        // minuscolo come tutto il percorso verso n8n (client.ts normalizza gli id)
+        calendarId: "abc123@group.calendar.google.com",
+      },
     ]);
     expect(user.calls.map((c) => c.table)).toEqual(["rpc:list_colleagues"]);
     expect(service.calls).toHaveLength(0);

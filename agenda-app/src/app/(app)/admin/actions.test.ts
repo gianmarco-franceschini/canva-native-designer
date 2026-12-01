@@ -24,6 +24,7 @@ function fakeDb(respond: (c: Call) => Result = () => ({ data: null, error: null 
         update: (p: unknown) => ((call.op = "update"), (call.payload = p), b),
         delete: () => ((call.op = "delete"), b),
         eq: (k: string, v: unknown) => (call.filters.push([k, v]), b),
+        like: (k: string, v: unknown) => (call.filters.push([`${k} like`, v]), b),
         maybeSingle: run,
         single: run,
         then: (ok: (r: Result) => unknown, ko: (e: unknown) => unknown) => run().then(ok, ko),
@@ -82,6 +83,10 @@ describe("autorizzazione", () => {
     ["addAllowedUser", () => actions.addAllowedUser({ email: "g@azienda.it", fullName: "G", role: "user" })],
     ["setUserActive", () => actions.setUserActive("g@azienda.it", false)],
     ["setUserRole", () => actions.setUserRole("g@azienda.it", "admin")],
+    [
+      "addDemoColleague",
+      () => actions.addDemoColleague({ fullName: "Aula", calendarId: "aula@group.calendar.google.com" }),
+    ],
     ["updateWorkHours", () => actions.updateWorkHours({ days: [1], ranges: [{ from: "09:00", to: "13:00" }] })],
     ["addClosure", () => actions.addClosure("2030-12-24", "Vigilia")],
     ["removeClosure", () => actions.removeClosure("2030-12-24")],
@@ -163,7 +168,133 @@ describe("addAllowedUser", () => {
   });
 });
 
+describe("addDemoColleague", () => {
+  const CAL = "c_abc123@group.calendar.google.com";
+  const inserts = () => m.user.calls.filter((c) => c.op === "insert");
+
+  beforeEach(() => {
+    // Nessuna email demo già usata.
+    m.user = fakeDb((c) => ({ data: c.op === "select" ? [] : null, error: null }));
+  });
+
+  it("inserisce un collega senza accesso, email demo+<slug>@agenda.local, e scrive l'audit", async () => {
+    const r = await actions.addDemoColleague({ fullName: " Giulia Bianchi ", calendarId: ` ${CAL} ` });
+    expect(r).toEqual({ ok: true });
+    expect(m.user.calls[0]).toMatchObject({
+      table: "allowed_users",
+      op: "select",
+      filters: [["email like", "demo+giulia-bianchi%@agenda.local"]],
+    });
+    expect(inserts()).toEqual([
+      {
+        table: "allowed_users",
+        op: "insert",
+        payload: {
+          email: "demo+giulia-bianchi@agenda.local",
+          full_name: "Giulia Bianchi",
+          role: "user",
+          active: true,
+          can_login: false,
+          calendar_id: CAL,
+        },
+        filters: [],
+      },
+    ]);
+    expect(audits()).toEqual([
+      expect.objectContaining({
+        action: "demo_colleague_added",
+        actor_id: "a1",
+        target_type: "allowed_user",
+        target_id: "demo+giulia-bianchi@agenda.local",
+        details: { calendarId: CAL },
+      }),
+    ]);
+    expect(m.revalidatePath).toHaveBeenCalledWith("/admin");
+  });
+
+  it("slug ASCII minuscolo: accenti tolti, simboli → trattino; nome senza lettere ASCII → collega", async () => {
+    await actions.addDemoColleague({ fullName: "Niccolò  D'Àlvarez", calendarId: CAL });
+    await actions.addDemoColleague({ fullName: "李雷", calendarId: CAL });
+    expect(inserts().map((c) => (c.payload as { email: string }).email)).toEqual([
+      "demo+niccolo-d-alvarez@agenda.local",
+      "demo+collega@agenda.local",
+    ]);
+  });
+
+  it("slug già usato → suffisso -2, -3", async () => {
+    m.user = fakeDb((c) =>
+      c.op === "select"
+        ? {
+            data: [
+              { email: "demo+aula@agenda.local" },
+              { email: "demo+aula-2@agenda.local" },
+              { email: "demo+aula-grande@agenda.local" },
+            ],
+            error: null,
+          }
+        : { data: null, error: null },
+    );
+    const r = await actions.addDemoColleague({ fullName: "Aula", calendarId: CAL });
+    expect(r).toEqual({ ok: true });
+    expect(inserts()[0].payload).toMatchObject({ email: "demo+aula-3@agenda.local" });
+  });
+
+  it("ID calendario salvato in minuscolo", async () => {
+    await actions.addDemoColleague({ fullName: "Aula", calendarId: "C_ABC@Group.Calendar.Google.com" });
+    expect(inserts()[0].payload).toMatchObject({ calendar_id: "c_abc@group.calendar.google.com" });
+  });
+
+  it.each([
+    ["con spazi", "con spazio@group.calendar.google.com"],
+    ["con /", "abc/def@group.calendar.google.com"],
+    ["URL", "https://calendar.google.com/calendar/u/0?cid=abc"],
+    ["con ? e =", "cal?x=1@group.calendar.google.com"],
+    ["con <>", "cal<script>@group.calendar.google.com"],
+    ["troppo corto", "ab"],
+    ["oltre 254 caratteri", "a".repeat(255)],
+    ["vuoto", "   "],
+  ])("rifiuta un ID calendario %s, senza scritture", async (_n, calendarId) => {
+    const r = await actions.addDemoColleague({ fullName: "Aula", calendarId });
+    expect(r).toEqual({ ok: false, error: "Dati non validi." });
+    expect(m.user.calls).toEqual([]);
+    expect(audits()).toEqual([]);
+  });
+
+  it("accetta 254 caratteri e i caratteri ._@+-", async () => {
+    expect(await actions.addDemoColleague({ fullName: "A", calendarId: "a".repeat(254) })).toEqual({ ok: true });
+    expect(await actions.addDemoColleague({ fullName: "B", calendarId: "c_A1.x-y+z@group.calendar.google.com" })).toEqual({
+      ok: true,
+    });
+  });
+
+  it("rifiuta un nome vuoto", async () => {
+    const r = await actions.addDemoColleague({ fullName: "  ", calendarId: CAL });
+    expect(r.ok).toBe(false);
+    expect(m.user.calls).toEqual([]);
+  });
+
+  it("collisione all'inserimento (corsa) → messaggio dedicato, nessun audit", async () => {
+    m.user = fakeDb((c) =>
+      c.op === "insert" ? { data: null, error: { code: "23505", message: "dup" } } : { data: [], error: null },
+    );
+    const r = await actions.addDemoColleague({ fullName: "Aula", calendarId: CAL });
+    expect(r).toEqual({ ok: false, error: "Collega già presente, riprova." });
+    expect(audits()).toEqual([]);
+  });
+});
+
 describe("setUserActive", () => {
+  it("disattiva un collega demo (email demo+...@agenda.local)", async () => {
+    m.service = fakeDb(() => ({ data: null, error: null }));
+    const r = await actions.setUserActive("demo+aula@agenda.local", false);
+    expect(r).toEqual({ ok: true });
+    expect(m.user.calls[0]).toMatchObject({
+      op: "update",
+      payload: { active: false },
+      filters: [["email", "demo+aula@agenda.local"]],
+    });
+  });
+
   it("l'admin non può disattivare sé stesso", async () => {
     const r = await actions.setUserActive("Capo@azienda.it", false);
     expect(r).toEqual({ ok: false, error: "Non puoi disattivare il tuo account." });
@@ -232,6 +363,32 @@ describe("setUserRole", () => {
     const r = await actions.setUserRole("capo@azienda.it", "user");
     expect(r).toEqual({ ok: false, error: "Non puoi togliere a te stesso il ruolo di amministratore." });
     expect(m.user.calls).toEqual([]);
+  });
+
+  it("un collega demo (senza accesso) non può diventare admin", async () => {
+    // L'update filtrato su can_login = true non tocca righe; la rilettura trova il collega demo.
+    m.user = fakeDb((c) =>
+      c.op === "update"
+        ? { data: null, error: null }
+        : { data: { email: "demo+aula@agenda.local", can_login: false }, error: null },
+    );
+    const r = await actions.setUserRole("demo+aula@agenda.local", "admin");
+    expect(r).toEqual({ ok: false, error: "Un collega demo non può diventare amministratore." });
+    expect(m.user.calls[0]).toMatchObject({
+      op: "update",
+      payload: { role: "admin" },
+      filters: [
+        ["email", "demo+aula@agenda.local"],
+        ["can_login", true],
+      ],
+    });
+    expect(audits()).toEqual([]);
+  });
+
+  it("utente inesistente → errore", async () => {
+    m.user = fakeDb(() => ({ data: null, error: null }));
+    const r = await actions.setUserRole("nessuno@azienda.it", "admin");
+    expect(r).toEqual({ ok: false, error: "Utente non trovato." });
   });
 
   it("cambia ruolo e scrive l'audit", async () => {

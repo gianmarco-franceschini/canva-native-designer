@@ -1,6 +1,6 @@
 import type { EventRequest, Repo } from "@/lib/db/repo";
 import { N8nError, type N8nClient } from "@/lib/n8n/client";
-import { resolveAttendees, type ResolvedAttendees } from "@/lib/people";
+import { resolveAttendees, type Colleague, type ResolvedAttendees } from "@/lib/people";
 import { findConflicts, type Conflict } from "@/lib/scheduling/conflicts";
 import { findFreeSlots } from "@/lib/scheduling/slots";
 import type { BusyByPerson, Interval } from "@/lib/scheduling/types";
@@ -18,11 +18,97 @@ type Ambiguous = ResolvedAttendees["ambiguous"];
 
 const lower = (s: string) => s.trim().toLowerCase();
 
-/** Risolve i nomi in email; il richiedente è sempre incluso in `all`. */
+export const MSG_SHARED_CALENDAR =
+  "Più persone della riunione usano lo stesso calendario: controlla la rubrica.";
+export const MSG_ATTENDEE_GONE =
+  "Alcuni partecipanti non sono più nella rubrica: crea una nuova proposta.";
+
+/**
+ * Calendari delle persone coinvolte. I calendarId servono solo per parlare con n8n:
+ * tutto ciò che esce dal service è indicizzato per email.
+ */
+type Calendars = {
+  /** Calendari da leggere: prima il richiedente, poi i partecipanti. */
+  ids: string[];
+  /** Calendari dei soli partecipanti (invitati di createEvent). */
+  attendeeIds: string[];
+  /** calendarId → email delle persone che lo usano. */
+  owners: Map<string, string[]>;
+  /** Partecipanti non (più) nella rubrica attiva. */
+  missing: string[];
+};
+
+/**
+ * `organizerByEmail`: WF2 legge il calendario dell'organizzatore tramite la sua email
+ * reale, che quindi va riconosciuta come sua anche se ha un calendar_id diverso.
+ */
+function mapCalendars(
+  user: User,
+  colleagues: Colleague[],
+  attendeeEmails: string[],
+  organizerByEmail = false,
+): Calendars {
+  const calendarOf = new Map(colleagues.map((c) => [lower(c.email), lower(c.calendarId)]));
+  const owners = new Map<string, string[]>();
+  const own = (id: string, email: string) => {
+    const list = owners.get(id) ?? [];
+    if (!list.includes(email)) list.push(email);
+    owners.set(id, list);
+  };
+  const me = lower(user.email);
+  const myCalendar = calendarOf.get(me) ?? me;
+  own(myCalendar, me);
+  if (organizerByEmail) own(me, me);
+  const attendeeIds: string[] = [];
+  const missing: string[] = [];
+  for (const email of attendeeEmails.map(lower)) {
+    const id = calendarOf.get(email);
+    if (id === undefined) {
+      missing.push(email);
+      continue;
+    }
+    own(id, email);
+    attendeeIds.push(id);
+  }
+  return { ids: [myCalendar, ...attendeeIds], attendeeIds, owners, missing };
+}
+
+/** Lo stesso calendario per più persone: i loro impegni e inviti non sarebbero distinguibili. */
+const sharesCalendar = (c: Calendars) => [...c.owners.values()].some((emails) => emails.length > 1);
+
+/** Occupati per calendarId → occupati per email; id sconosciuti scartati, mai restituiti. */
+function busyByEmail(busy: BusyByPerson, owners: Calendars["owners"]): BusyByPerson {
+  const out: BusyByPerson = {};
+  for (const [id, intervals] of Object.entries(busy)) {
+    for (const email of owners.get(lower(id)) ?? []) {
+      out[email] = [...(out[email] ?? []), ...intervals];
+    }
+  }
+  return out;
+}
+
+function emailsOf(ids: string[], owners: Calendars["owners"]): string[] {
+  return [...new Set(ids.flatMap((id) => owners.get(lower(id)) ?? []))];
+}
+
+/** FreeBusy sui calendari delle persone, risultato per email. */
+async function freeBusyByEmail(deps: Deps, calendars: Calendars, from: Date, to: Date) {
+  const { busy, unreadable } = await deps.n8n.freeBusy(calendars.ids, from, to);
+  return {
+    busy: busyByEmail(busy, calendars.owners),
+    unreadable: emailsOf(unreadable, calendars.owners),
+  };
+}
+
+/** Risolve i nomi in email; il richiedente è sempre incluso in `all` e in `calendars`. */
 async function resolve(deps: Deps, user: User, input: string[]) {
   const colleagues = await deps.repo.listColleagues();
   const r = resolveAttendees(input, user.email, colleagues);
-  return { ...r, all: [lower(user.email), ...r.emails] };
+  return {
+    ...r,
+    all: [lower(user.email), ...r.emails],
+    calendars: mapCalendars(user, colleagues, r.emails),
+  };
 }
 
 function auditEntry(user: User, action: string, targetId: string | null, details: Record<string, unknown> = {}) {
@@ -47,7 +133,7 @@ export async function checkAvailability(
   if (r.unknown.length > 0 || r.ambiguous.length > 0) {
     return { busy: {}, unreadable: [], unknown: r.unknown, ambiguous: r.ambiguous };
   }
-  const { busy, unreadable } = await deps.n8n.freeBusy(r.all, input.from, input.to);
+  const { busy, unreadable } = await freeBusyByEmail(deps, r.calendars, input.from, input.to);
   await deps.repo.audit(
     auditEntry(user, "availability_checked", null, { people: r.all.length }),
   );
@@ -69,7 +155,7 @@ export async function suggestSlots(
   if (r.unknown.length > 0 || r.ambiguous.length > 0) {
     return { slots: [], busy: {}, unreadable: [], unknown: r.unknown, ambiguous: r.ambiguous };
   }
-  const { busy, unreadable } = await deps.n8n.freeBusy(r.all, input.from, input.to);
+  const { busy, unreadable } = await freeBusyByEmail(deps, r.calendars, input.from, input.to);
   const { workHours, closures } = await deps.repo.getSettings();
   const slots = findFreeSlots({
     busy,
@@ -121,8 +207,9 @@ export async function proposeEvent(
     return { status: "invalid_attendees", unknown: r.unknown, ambiguous: r.ambiguous };
   }
   if (r.emails.length === 0) return invalid("Serve almeno un partecipante oltre a te.");
+  if (sharesCalendar(r.calendars)) return invalid(MSG_SHARED_CALENDAR);
 
-  const { busy, unreadable } = await deps.n8n.freeBusy(r.all, input.start, input.end);
+  const { busy, unreadable } = await freeBusyByEmail(deps, r.calendars, input.start, input.end);
   const conflicts = findConflicts(busy, { start: input.start, end: input.end });
 
   const request = await deps.repo.insertRequest({
@@ -169,6 +256,12 @@ export async function confirmRequest(
   if (!req) return error("Richiesta non trovata.");
   if (req.startAt.getTime() < deps.now().getTime()) return error("Impossibile confermare: orario già passato.");
 
+  // Invitati = calendari dei partecipanti, risolti ora dalla rubrica attiva: chi è stato
+  // disattivato dopo la proposta non viene invitato (la richiesta resta in attesa).
+  const calendars = mapCalendars(user, await deps.repo.listColleagues(), req.attendeeEmails, true);
+  if (calendars.missing.length > 0) return error(MSG_ATTENDEE_GONE);
+  if (sharesCalendar(calendars)) return error(MSG_SHARED_CALENDAR);
+
   // Unico punto che impedisce il doppio invio: transizione atomica pending → confirming.
   const locked = await deps.repo.transitionRequest(id, user.id, "pending", "confirming");
   if (!locked) {
@@ -187,7 +280,7 @@ export async function confirmRequest(
       start: locked.startAt,
       end: locked.endAt,
       organizerEmail: user.email,
-      attendeeEmails: locked.attendeeEmails,
+      attendeeEmails: calendars.attendeeIds,
       allowConflict,
     });
   } catch (err) {
@@ -224,7 +317,10 @@ export async function confirmRequest(
     );
     return {
       status: "conflict",
-      conflicts: findConflicts(res.busy, { start: locked.startAt, end: locked.endAt }),
+      conflicts: findConflicts(busyByEmail(res.busy, calendars.owners), {
+        start: locked.startAt,
+        end: locked.endAt,
+      }),
     };
   }
 

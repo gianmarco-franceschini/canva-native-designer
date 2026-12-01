@@ -155,6 +155,19 @@ describe.each(Object.entries(files))("workflow %s", (path, file) => {
     expect(text).not.toMatch(/access_token|refresh_token|client_secret|"password"|Bearer /i);
   });
 
+  it("URL verso Google: ogni valore interpolato nel percorso passa da encodeURIComponent", () => {
+    // Gli ID dei calendari dei colleghi viaggiano solo nel corpo JSON del freeBusy; nei
+    // percorsi finiscono solo calendario condiviso ed eventId, sempre codificati.
+    const http = wf.nodes.filter((n) => n.type === "n8n-nodes-base.httpRequest");
+    expect(http.length).toBeGreaterThan(0);
+    for (const n of http) {
+      const url = String(n.parameters.url);
+      for (const [, expr] of url.matchAll(/\{\{(.*?)\}\}/g)) {
+        expect(expr.trim(), `${n.name}: ${url}`).toMatch(/^encodeURIComponent\(.*\)$/);
+      }
+    }
+  });
+
   it("ogni ramo termina in un nodo Respond to Webhook e ogni nodo è raggiungibile", () => {
     const reached = new Set<string>();
     const visit = (name: string) => {
@@ -228,6 +241,22 @@ describe("agenda-freebusy: logica", () => {
     ]) {
       expect(await run(bad)).toMatchObject({ ok: false, statusCode: 400, body: { error: "invalid_input" } });
     }
+  });
+
+  it("valida input: accetta ID di calendari secondari (…@group.calendar.google.com)", async () => {
+    const code = codeOf(wf, "Valida input");
+    const out = await runCode(code, {
+      input: {
+        json: {
+          body: {
+            emails: ["a@x.it", "C_Abc123@group.calendar.google.com"],
+            timeMin: "2026-12-01T08:00:00.000Z",
+            timeMax: "2026-12-02T08:00:00.000Z",
+          },
+        },
+      },
+    });
+    expect(out).toMatchObject({ ok: true, emails: ["a@x.it", "c_abc123@group.calendar.google.com"] });
   });
 
   it("risposta: solo intervalli busy, calendari illeggibili con error, nessun dettaglio evento", async () => {
@@ -327,6 +356,32 @@ describe("agenda-create-event: logica", () => {
     }
     const noCal = await runCode(codeOf(wf, "Valida input"), { input: { json: { body: input } }, vars: {} });
     expect(noCal).toMatchObject({ ok: false, statusCode: 500, body: { error: "misconfigured" } });
+  });
+
+  it("colleghi demo: un ID di calendario secondario è accettato come invitato e controllato", async () => {
+    const GROUP = "c_abc123@group.calendar.google.com";
+    const v = await validated({ attendeeEmails: [GROUP, "a@x.it"] });
+    expect(v).toMatchObject({ ok: true, organizerEmail: "org@x.it", attendees: ["org@x.it", GROUP, "a@x.it"] });
+    const out = await runCode(codeOf(wf, "Valuta conflitti"), {
+      input: {
+        json: {
+          statusCode: 200,
+          body: {
+            calendars: {
+              "org@x.it": { busy: [] },
+              [GROUP]: { busy: [{ start: "2026-12-01T09:30:00Z", end: "2026-12-01T09:45:00Z" }] },
+              "a@x.it": { busy: [] },
+            },
+          },
+        },
+      },
+      nodes: { "Valida input": v },
+    });
+    expect(out).toEqual({
+      respond: true,
+      statusCode: 200,
+      body: { status: "conflict", busy: { [GROUP]: [{ start: "2026-12-01T09:30:00Z", end: "2026-12-01T09:45:00Z" }] } },
+    });
   });
 
   it("idempotenza: un evento esistente con lo stesso agendaRequestId viene restituito", async () => {
