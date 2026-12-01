@@ -23,13 +23,15 @@ alter table public.allowed_users
   add column calendar_id text
     constraint allowed_users_calendar_id_check check (
       calendar_id is null
-      or (char_length(calendar_id) between 3 and 254 and calendar_id !~ '[[:space:]/]')
+      or calendar_id ~ '^[A-Za-z0-9._@+-]{3,254}$'
     );
 
 -- ---------------------------------------------------------------------------
 -- Guardia sugli utenti di auth:
--- - INSERT: solo provider Google (l'email è verificata da Google, non dichiarata dal
---   client), email ben formata, attiva in allowed_users e con can_login. Nessun dominio.
+-- - INSERT: solo provider Google con email verificata da Google (email_verified = true nei
+--   metadati scritti da GoTrue al primo login; assente o diverso → rifiuto), email ben
+--   formata, attiva in allowed_users e con can_login. Nessun dominio: senza la verifica un
+--   account Google creato su un indirizzo altrui non verificato potrebbe impersonarlo.
 -- - UPDATE: qualunque cambio di email è rifiutato (l'identità è legata all'email Google).
 -- ---------------------------------------------------------------------------
 
@@ -51,6 +53,9 @@ begin
 
   if coalesce(new.raw_app_meta_data ->> 'provider', '') <> 'google' then
     raise exception 'accesso negato: provider non consentito' using errcode = '42501';
+  end if;
+  if (new.raw_user_meta_data -> 'email_verified') is distinct from 'true'::jsonb then
+    raise exception 'accesso negato: email non verificata' using errcode = '42501';
   end if;
   if v_email is null or v_email !~ '^[^@\s]+@[^@\s]+$' then
     raise exception 'accesso negato: email non valida' using errcode = '42501';

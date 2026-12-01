@@ -8,6 +8,7 @@
 export type GoogleUserLike = {
   email?: string;
   app_metadata?: { provider?: unknown };
+  identities?: { provider?: unknown; identity_data?: { email_verified?: unknown } }[];
 };
 
 /** Colonne di `allowed_users` che decidono l'accesso. */
@@ -21,11 +22,22 @@ function isWellFormedEmail(email: string | undefined): email is string {
 }
 
 /**
- * Utente autenticato da Supabase con il provider `google` (email verificata da Google,
- * non dichiarata dal client) e con un'email ben formata. Non dice nulla sull'elenco.
+ * Utente autenticato da Supabase con il provider `google`, email ben formata e verificata
+ * da Google. Non dice nulla sull'elenco.
+ *
+ * `email_verified` si legge dall'identità Google (`identities[].identity_data`), scritta da
+ * GoTrue al login. Mai da `user_metadata`: l'utente può modificarlo con `updateUser`. Senza
+ * la verifica, un account Google creato su un indirizzo altrui (non Gmail) potrebbe
+ * impersonare una persona in elenco.
  */
 export function isGoogleUser(user: GoogleUserLike): boolean {
-  return user.app_metadata?.provider === "google" && isWellFormedEmail(user.email);
+  const verified = user.identities?.find((i) => i.provider === "google")?.identity_data
+    ?.email_verified;
+  return (
+    user.app_metadata?.provider === "google" &&
+    verified === true &&
+    isWellFormedEmail(user.email)
+  );
 }
 
 /**

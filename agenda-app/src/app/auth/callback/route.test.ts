@@ -54,7 +54,7 @@ const googleUser = (over: Record<string, unknown> = {}) => ({
   id: "u1",
   email: "Mario.Rossi@Gmail.com",
   app_metadata: { provider: "google" },
-  identities: [{ provider: "google", identity_data: {} }],
+  identities: [{ provider: "google", identity_data: { email_verified: true } }],
   ...over,
 });
 
@@ -108,6 +108,17 @@ describe("GET /auth/callback", () => {
     ["provider non google", googleUser({ app_metadata: { provider: "email" } })],
     ["senza email", googleUser({ email: undefined })],
     ["email malformata", googleUser({ email: "x@y@gmail.com" })],
+    [
+      "email Google non verificata",
+      googleUser({ identities: [{ provider: "google", identity_data: { email_verified: false } }] }),
+    ],
+    [
+      "email_verified solo in user_metadata (falsificabile)",
+      googleUser({
+        identities: [{ provider: "google", identity_data: {} }],
+        user_metadata: { email_verified: true },
+      }),
+    ],
   ])("%s → logout, audit, denied senza interrogare allowed_users", async (_n, user) => {
     m.exchange = { data: { user }, error: null };
     expectDenied(await call("?code=abc"));

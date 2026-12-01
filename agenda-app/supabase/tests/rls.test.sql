@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(114);
+select plan(121);
 
 -- ---------------------------------------------------------------------------
 -- Fixture (come postgres, prima dell'impersonazione)
@@ -36,46 +36,66 @@ select throws_ok(
   'auth.users: utente senza provider rifiutato'
 );
 select throws_ok(
-  $$ insert into auth.users (id, email, raw_app_meta_data) values ('00000000-0000-0000-0000-0000000000f1', 'x@gmail.com', '{"provider":"google","providers":["google"]}') $$,
+  $$ insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values ('00000000-0000-0000-0000-0000000000f1', 'x@gmail.com', '{"provider":"google","providers":["google"]}', '{"email_verified":true}') $$,
   '42501', 'accesso negato: utente non autorizzato',
   'auth.users: email Google fuori elenco rifiutata'
 );
 select throws_ok(
-  $$ insert into auth.users (id, email, raw_app_meta_data) values ('00000000-0000-0000-0000-0000000000f2', 'x@example.com@gmail.com', '{"provider":"google","providers":["google"]}') $$,
+  $$ insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values ('00000000-0000-0000-0000-0000000000f2', 'x@example.com@gmail.com', '{"provider":"google","providers":["google"]}', '{"email_verified":true}') $$,
   '42501', 'accesso negato: email non valida',
   'auth.users: email con più @ rifiutata'
 );
 select throws_ok(
-  $$ insert into auth.users (id, email, raw_app_meta_data) values ('00000000-0000-0000-0000-0000000000f3', 'ignoto@example.com', '{"provider":"google","providers":["google"]}') $$,
+  $$ insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values ('00000000-0000-0000-0000-0000000000f3', 'ignoto@example.com', '{"provider":"google","providers":["google"]}', '{"email_verified":true}') $$,
   '42501', 'accesso negato: utente non autorizzato',
   'auth.users: email assente da allowed_users rifiutata'
 );
 select throws_ok(
-  $$ insert into auth.users (id, email, raw_app_meta_data) values ('00000000-0000-0000-0000-0000000000f4', 'rls-ex@example.com', '{"provider":"google","providers":["google"]}') $$,
+  $$ insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values ('00000000-0000-0000-0000-0000000000f4', 'rls-ex@example.com', '{"provider":"google","providers":["google"]}', '{"email_verified":true}') $$,
   '42501', 'accesso negato: utente non autorizzato',
   'auth.users: utente disattivato rifiutato'
 );
 select throws_ok(
-  $$ insert into auth.users (id, email, raw_app_meta_data) values ('00000000-0000-0000-0000-0000000000f5', 'rls-nologin@gmail.com', '{"provider":"google","providers":["google"]}') $$,
+  $$ insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values ('00000000-0000-0000-0000-0000000000f5', 'rls-nologin@gmail.com', '{"provider":"google","providers":["google"]}', '{"email_verified":true}') $$,
   '42501', 'accesso negato: utente non autorizzato',
   'auth.users: email in elenco con can_login = false rifiutata (anche se admin)'
 );
 select throws_ok(
-  $$ insert into auth.users (id, email, raw_app_meta_data) values ('00000000-0000-0000-0000-0000000000f7', 'Demo+RLS-Sala@agenda.local', '{"provider":"google","providers":["google"]}') $$,
+  $$ insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values ('00000000-0000-0000-0000-0000000000f7', 'Demo+RLS-Sala@agenda.local', '{"provider":"google","providers":["google"]}', '{"email_verified":true}') $$,
   '42501', 'accesso negato: utente non autorizzato',
   'auth.users: collega demo (can_login = false) rifiutato anche con account Google'
 );
+select throws_ok(
+  $$ insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values ('00000000-0000-0000-0000-0000000000f8', 'rls-b@example.com', '{"provider":"google","providers":["google"]}', '{"email_verified":false}') $$,
+  '42501', 'accesso negato: email non verificata',
+  'auth.users: email Google non verificata rifiutata anche se in elenco'
+);
+select throws_ok(
+  $$ insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values ('00000000-0000-0000-0000-0000000000f9', 'rls-b@example.com', '{"provider":"google","providers":["google"]}', '{}') $$,
+  '42501', 'accesso negato: email non verificata',
+  'auth.users: email_verified assente → rifiuto (fail closed)'
+);
+select throws_ok(
+  $$ insert into auth.users (id, email, raw_app_meta_data) values ('00000000-0000-0000-0000-0000000000fa', 'rls-b@example.com', '{"provider":"google","providers":["google"]}') $$,
+  '42501', 'accesso negato: email non verificata',
+  'auth.users: metadati utente assenti → rifiuto'
+);
+select throws_ok(
+  $$ insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values ('00000000-0000-0000-0000-0000000000fb', 'rls-b@example.com', '{"provider":"google","providers":["google"]}', '{"email_verified":"true"}') $$,
+  '42501', 'accesso negato: email non verificata',
+  'auth.users: email_verified come stringa non accettato (solo booleano true)'
+);
 
 select lives_ok(
-  $$ insert into auth.users (id, email, raw_app_meta_data) values
-       ('00000000-0000-0000-0000-00000000000a', 'RLS-A@Example.com', '{"provider":"google","providers":["google"]}'),
-       ('00000000-0000-0000-0000-00000000000b', 'rls-b@example.com', '{"provider":"google","providers":["google"]}'),
-       ('00000000-0000-0000-0000-00000000000c', 'rls-capo@example.com', '{"provider":"google","providers":["google"]}') $$,
+  $$ insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values
+       ('00000000-0000-0000-0000-00000000000a', 'RLS-A@Example.com', '{"provider":"google","providers":["google"]}', '{"email_verified":true}'),
+       ('00000000-0000-0000-0000-00000000000b', 'rls-b@example.com', '{"provider":"google","providers":["google"]}', '{"email_verified":true}'),
+       ('00000000-0000-0000-0000-00000000000c', 'rls-capo@example.com', '{"provider":"google","providers":["google"]}', '{"email_verified":true}') $$,
   'auth.users: utenti in elenco attivi con accesso accettati (email case-insensitive)'
 );
 select lives_ok(
-  $$ insert into auth.users (id, email, raw_app_meta_data)
-     values ('00000000-0000-0000-0000-00000000000d', 'RLS-Gmail@Gmail.com', '{"provider":"google","providers":["google"]}') $$,
+  $$ insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
+     values ('00000000-0000-0000-0000-00000000000d', 'RLS-Gmail@Gmail.com', '{"provider":"google","providers":["google"]}', '{"email_verified":true}') $$,
   'auth.users: account Gmail personale in elenco con can_login accettato'
 );
 select results_eq(
@@ -342,6 +362,21 @@ select throws_ok(
   $$ update public.allowed_users set calendar_id = repeat('a', 255) where email = 'demo+rls-aula@agenda.local' $$,
   '23514', null, 'admin: calendar_id oltre 254 caratteri rifiutato'
 );
+select throws_ok(
+  $$ update public.allowed_users set calendar_id = 'cal<script>@group.calendar.google.com'
+     where email = 'demo+rls-aula@agenda.local' $$,
+  '23514', null, 'admin: calendar_id con caratteri fuori elenco rifiutato'
+);
+select throws_ok(
+  $$ update public.allowed_users set calendar_id = 'cal?x=1@group.calendar.google.com'
+     where email = 'demo+rls-aula@agenda.local' $$,
+  '23514', null, 'admin: calendar_id con ? e = rifiutato'
+);
+select lives_ok(
+  $$ update public.allowed_users set calendar_id = 'c_A1b2.x-y+z@group.calendar.google.com'
+     where email = 'demo+rls-aula@agenda.local' $$,
+  'admin: calendar_id con lettere, cifre e ._@+- accettato'
+);
 select results_eq(
   $$ update public.allowed_users set can_login = true, calendar_id = repeat('a', 254)
      where email = 'demo+rls-aula@agenda.local' returning can_login, char_length(calendar_id) $$,
@@ -574,7 +609,7 @@ select is(
 -- Togliere can_login a un utente non ancora entrato blocca la sua registrazione.
 update public.allowed_users set can_login = false where email = 'rls-new@example.com';
 select throws_ok(
-  $$ insert into auth.users (id, email, raw_app_meta_data) values ('00000000-0000-0000-0000-0000000000f6', 'rls-new@example.com', '{"provider":"google","providers":["google"]}') $$,
+  $$ insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values ('00000000-0000-0000-0000-0000000000f6', 'rls-new@example.com', '{"provider":"google","providers":["google"]}', '{"email_verified":true}') $$,
   '42501', 'accesso negato: utente non autorizzato',
   'auth.users: can_login tolto → registrazione rifiutata'
 );

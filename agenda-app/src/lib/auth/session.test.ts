@@ -42,7 +42,7 @@ const googleUser = (over: Record<string, unknown> = {}) => ({
   id: "u1",
   email: "Mario.Rossi@Gmail.com",
   app_metadata: { provider: "google" },
-  identities: [{ provider: "google", identity_data: {} }],
+  identities: [{ provider: "google", identity_data: { email_verified: true } }],
   ...over,
 });
 
@@ -101,6 +101,18 @@ describe("requireUser", () => {
     ["con email malformata", googleUser({ email: "x@y@gmail.com" })],
     ["provider non google", googleUser({ app_metadata: { provider: "email" } })],
     ["senza app_metadata", googleUser({ app_metadata: undefined })],
+    [
+      "con email Google non verificata",
+      googleUser({ identities: [{ provider: "google", identity_data: { email_verified: false } }] }),
+    ],
+    [
+      "con email_verified solo in user_metadata (falsificabile)",
+      googleUser({
+        identities: [{ provider: "google", identity_data: { email_verified: false } }],
+        user_metadata: { email_verified: true },
+      }),
+    ],
+    ["senza identità Google", googleUser({ identities: [] })],
   ])("utente %s → negato senza interrogare allowed_users", async (_n, user) => {
     m.user = user;
     await expect(requireUser()).rejects.toThrow("REDIRECT:/login?error=denied");

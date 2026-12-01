@@ -12,12 +12,12 @@ export type SessionUser = User & { role: Role };
 export const LOGIN_PATH = "/login";
 export const DENIED_PATH = "/login?error=denied";
 
-type AllowedUser = { fullName: string; role: Role };
+type AllowedUser = { email: string; fullName: string; role: Role };
 
 /**
  * Autorizza un utente autenticato: account Google (vedi `isGoogleUser`) e voce di
- * `allowed_users` per la sua email attiva, con `can_login` e ruolo valido. Restituisce nome
- * e ruolo, o null. Per i non Google non interroga il DB. Usa il client service_role perché
+ * `allowed_users` per la sua email attiva, con `can_login` e ruolo valido. Restituisce email
+ * (minuscola), nome e ruolo, o null. Per i non Google non interroga il DB. Usa il client service_role perché
  * `allowed_users` è leggibile solo dagli admin. Su errore lancia: mai trattare un errore di
  * lettura come autorizzazione.
  */
@@ -26,15 +26,16 @@ export async function authorizeGoogleUser(
   user: GoogleUserLike,
 ): Promise<AllowedUser | null> {
   if (!isGoogleUser(user) || !user.email) return null;
+  const email = user.email.toLowerCase();
   const { data, error } = await service
     .from("allowed_users")
     .select("full_name, role, active, can_login")
-    .eq("email", user.email.toLowerCase())
+    .eq("email", email)
     .maybeSingle();
   if (error) throw new Error(`allowed_users: ${error.message}`);
   if (!data || !isAllowedGoogleUser(user, data)) return null;
   if (data.role !== "user" && data.role !== "admin") return null;
-  return { fullName: data.full_name, role: data.role };
+  return { email, fullName: data.full_name, role: data.role };
 }
 
 type SessionCheck = { kind: "none" } | { kind: "denied" } | { kind: "ok"; user: SessionUser };
@@ -51,10 +52,9 @@ async function checkSession(): Promise<SessionCheck> {
   } = await supabase.auth.getUser();
   if (!user) return { kind: "none" };
 
-  const email = user.email?.toLowerCase();
   const allowed = await authorizeGoogleUser(createServiceSupabase(), user);
 
-  if (!email || !allowed) {
+  if (!allowed) {
     try {
       await supabase.auth.signOut();
     } catch {
@@ -65,7 +65,7 @@ async function checkSession(): Promise<SessionCheck> {
 
   return {
     kind: "ok",
-    user: { id: user.id, email, fullName: allowed.fullName, role: allowed.role },
+    user: { id: user.id, ...allowed },
   };
 }
 

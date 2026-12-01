@@ -1,10 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { isAllowedGoogleUser, isGoogleUser } from "./domain";
 
-function googleUser(over: { email?: string; provider?: unknown } = {}) {
+function googleUser(over: { email?: string; provider?: unknown; verified?: unknown } = {}) {
   return {
     email: "email" in over ? over.email : "mario.rossi@gmail.com",
     app_metadata: { provider: "provider" in over ? over.provider : "google" },
+    identities: [
+      {
+        provider: "google",
+        identity_data: { email_verified: "verified" in over ? over.verified : true },
+      },
+    ],
   };
 }
 
@@ -19,7 +25,32 @@ describe("isGoogleUser", () => {
   it("rifiuta provider diverso da google o assente", () => {
     expect(isGoogleUser(googleUser({ provider: "email" }))).toBe(false);
     expect(isGoogleUser(googleUser({ provider: undefined }))).toBe(false);
-    expect(isGoogleUser({ email: "mario@gmail.com" })).toBe(false);
+    expect(isGoogleUser({ ...googleUser(), app_metadata: undefined })).toBe(false);
+  });
+
+  it("richiede email_verified === true nell'identità Google", () => {
+    expect(isGoogleUser(googleUser({ verified: false }))).toBe(false);
+    expect(isGoogleUser(googleUser({ verified: undefined }))).toBe(false);
+    expect(isGoogleUser(googleUser({ verified: "true" }))).toBe(false);
+    expect(isGoogleUser({ ...googleUser(), identities: [] })).toBe(false);
+    expect(isGoogleUser({ ...googleUser(), identities: undefined })).toBe(false);
+    expect(isGoogleUser({ ...googleUser(), identities: [{ provider: "google" }] })).toBe(false);
+  });
+
+  it("ignora email_verified in user_metadata (modificabile dall'utente)", () => {
+    const forged = { ...googleUser({ verified: false }), user_metadata: { email_verified: true } };
+    expect(isGoogleUser(forged)).toBe(false);
+  });
+
+  it("legge email_verified solo dall'identità con provider google", () => {
+    const user = {
+      ...googleUser(),
+      identities: [
+        { provider: "email", identity_data: { email_verified: true } },
+        { provider: "google", identity_data: { email_verified: false } },
+      ],
+    };
+    expect(isGoogleUser(user)).toBe(false);
   });
 
   it("rifiuta email assente o malformata", () => {
@@ -43,6 +74,10 @@ describe("isAllowedGoogleUser", () => {
 
   it("rifiuta utente senza email", () => {
     expect(isAllowedGoogleUser(googleUser({ email: undefined }), ROW)).toBe(false);
+  });
+
+  it("rifiuta email Google non verificata anche se in elenco", () => {
+    expect(isAllowedGoogleUser(googleUser({ verified: false }), ROW)).toBe(false);
   });
 
   it("rifiuta can_login = false (collega demo)", () => {
