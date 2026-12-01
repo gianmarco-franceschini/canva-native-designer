@@ -11,7 +11,7 @@ const fieldClass =
 const smallButton =
   "min-h-10 rounded-lg border border-[#CBD1DA] bg-white px-3 text-[13px] hover:bg-[#F5F6F8] disabled:cursor-not-allowed disabled:opacity-50";
 
-function AddUserForm({ domain, onDone }: { domain: string; onDone: () => void }) {
+function AddUserForm({ onDone }: { onDone: () => void }) {
   const ids = { email: useId(), name: useId(), role: useId() };
   const [email, setEmail] = useState("");
   const [fullName, setFullName] = useState("");
@@ -35,13 +35,13 @@ function AddUserForm({ domain, onDone }: { domain: string; onDone: () => void })
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor={ids.email} className="text-sm font-semibold">
-            Email aziendale
+            Email Google
           </label>
           <input
             id={ids.email}
             type="email"
             required
-            placeholder={`nome@${domain}`}
+            placeholder="nome@gmail.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className={fieldClass}
@@ -130,7 +130,7 @@ function UserRow({ user, isSelf }: { user: AdminUserRow; isSelf: boolean }) {
   );
 }
 
-export function UsersPanel({ users, selfEmail, domain }: { users: AdminUserRow[]; selfEmail: string; domain: string }) {
+export function UsersPanel({ users, selfEmail }: { users: AdminUserRow[]; selfEmail: string }) {
   const [adding, setAdding] = useState(false);
   return (
     <section
@@ -151,7 +151,7 @@ export function UsersPanel({ users, selfEmail, domain }: { users: AdminUserRow[]
           </button>
         )}
       </div>
-      {adding && <AddUserForm domain={domain} onDone={() => setAdding(false)} />}
+      {adding && <AddUserForm onDone={() => setAdding(false)} />}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[560px] border-collapse text-sm">
           <thead>

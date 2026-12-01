@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { serverEnv } from "@/lib/env";
 import { LoginButton } from "./login-button";
 
 export const metadata: Metadata = { title: "Accesso · Agenda aziendale" };
@@ -10,7 +9,6 @@ export default async function LoginPage({
   searchParams: Promise<{ error?: string | string[] }>;
 }) {
   const { error } = await searchParams;
-  const domain = serverEnv().ALLOWED_DOMAIN.trim().toLowerCase();
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#F5F6F8] p-6 text-[#14161A]">
@@ -28,9 +26,9 @@ export default async function LoginPage({
               Organizza riunioni senza sovrapposizioni, con l&apos;aiuto dell&apos;assistente.
             </p>
           </div>
-          <LoginButton domain={domain} />
+          <LoginButton />
           <p className="m-0 text-[13px] text-[#5B626D]">
-            Solo account aziendali <strong className="text-[#3D434D]">@{domain}</strong>
+            Accesso riservato agli utenti autorizzati
           </p>
         </section>
 

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { createBrowserSupabase } from "@/lib/supabase/client";
 
-export function LoginButton({ domain }: { domain: string }) {
+export function LoginButton() {
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -14,7 +14,7 @@ export function LoginButton({ domain }: { domain: string }) {
       const { error } = await createBrowserSupabase().auth.signInWithOAuth({
         provider: "google",
         options: {
-          queryParams: { hd: domain, prompt: "select_account" },
+          queryParams: { prompt: "select_account" },
           redirectTo: `${window.location.origin}/auth/callback`,
         },
       });

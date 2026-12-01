@@ -6,7 +6,6 @@ const FULL = {
   N8N_BASE_URL: "https://n8n.example.com",
   N8N_WEBHOOK_SECRET: "segreto",
   SUPABASE_SERVICE_ROLE_KEY: "service-role",
-  ALLOWED_DOMAIN: "example.com",
 };
 
 describe("serverEnv", () => {
@@ -15,6 +14,14 @@ describe("serverEnv", () => {
   it("restituisce i valori quando sono tutte presenti", () => {
     for (const [k, v] of Object.entries(FULL)) vi.stubEnv(k, v);
     expect(serverEnv()).toEqual(FULL);
+  });
+
+  it("non richiede né restituisce ALLOWED_DOMAIN (accesso per elenco, non per dominio)", () => {
+    for (const [k, v] of Object.entries(FULL)) vi.stubEnv(k, v);
+    vi.stubEnv("ALLOWED_DOMAIN", "");
+    expect(serverEnv()).toEqual(FULL);
+    vi.stubEnv("ALLOWED_DOMAIN", "example.com");
+    expect(serverEnv()).not.toHaveProperty("ALLOWED_DOMAIN");
   });
 
   it("lancia citando N8N_WEBHOOK_SECRET se manca", () => {

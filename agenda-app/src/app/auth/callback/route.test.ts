@@ -9,9 +9,9 @@ const m = vi.hoisted(() => ({
   exchangeCalls: [] as string[],
   audits: [] as unknown[],
   auditFails: false,
+  queries: [] as unknown[][],
 }));
 
-vi.mock("@/lib/env", () => ({ serverEnv: () => ({ ALLOWED_DOMAIN: "example.com" }) }));
 vi.mock("@/lib/supabase/server", () => ({
   createServerSupabase: async () => ({
     auth: {
@@ -34,9 +34,11 @@ vi.mock("@/lib/supabase/admin", () => ({
           },
         };
       }
+      const q: unknown[] = [table];
+      m.queries.push(q);
       const b = {
-        select: () => b,
-        eq: () => b,
+        select: (...a: unknown[]) => (q.push(["select", ...a]), b),
+        eq: (...a: unknown[]) => (q.push(["eq", ...a]), b),
         maybeSingle: async () => ({ data: m.row, error: m.rowError }),
       };
       return b;
@@ -50,9 +52,9 @@ const call = (qs: string) => GET(new NextRequest(`https://agenda.example.com/aut
 
 const googleUser = (over: Record<string, unknown> = {}) => ({
   id: "u1",
-  email: "mario@example.com",
+  email: "Mario.Rossi@Gmail.com",
   app_metadata: { provider: "google" },
-  identities: [{ provider: "google", identity_data: { custom_claims: { hd: "example.com" } } }],
+  identities: [{ provider: "google", identity_data: {} }],
   ...over,
 });
 
@@ -63,8 +65,9 @@ function expectDenied(res: Response) {
 
 beforeEach(() => {
   m.exchange = { data: { user: googleUser() }, error: null };
-  m.row = { full_name: "Mario Rossi", role: "user", active: true };
+  m.row = { full_name: "Mario Rossi", role: "user", active: true, can_login: true };
   m.rowError = null;
+  m.queries = [];
   m.signOut.mockClear();
   m.exchangeCalls = [];
   m.audits = [];
@@ -73,8 +76,15 @@ beforeEach(() => {
 });
 
 describe("GET /auth/callback", () => {
-  it("utente del dominio attivo → /", async () => {
+  it("account Google personale (senza hd) attivo in elenco → /", async () => {
     const res = await call("?code=abc");
+    expect(m.queries).toEqual([
+      [
+        "allowed_users",
+        ["select", "full_name, role, active, can_login"],
+        ["eq", "email", "mario.rossi@gmail.com"],
+      ],
+    ]);
     expect(m.exchangeCalls).toEqual(["abc"]);
     expect(res.status).toBe(307);
     expect(res.headers.get("location")).toBe("https://agenda.example.com/");
@@ -95,30 +105,28 @@ describe("GET /auth/callback", () => {
   });
 
   it.each([
-    ["email fuori dominio", googleUser({ email: "x@evil-example.com" }), "domain"],
-    ["senza hd", googleUser({ identities: [{ provider: "google", identity_data: {} }] }), "domain"],
-    [
-      "hd solo in user_metadata (falsificabile)",
-      googleUser({
-        identities: [{ provider: "google", identity_data: {} }],
-        user_metadata: { custom_claims: { hd: "example.com" } },
-      }),
-      "domain",
-    ],
-    ["hd diverso", googleUser({ identities: [{ provider: "google", identity_data: { custom_claims: { hd: "other.com" } } }] }), "domain"],
-    ["provider non google", googleUser({ app_metadata: { provider: "email" } }), "domain"],
-  ])("%s → logout, audit, denied", async (_n, user, reason) => {
+    ["provider non google", googleUser({ app_metadata: { provider: "email" } })],
+    ["senza email", googleUser({ email: undefined })],
+    ["email malformata", googleUser({ email: "x@y@gmail.com" })],
+  ])("%s → logout, audit, denied senza interrogare allowed_users", async (_n, user) => {
     m.exchange = { data: { user }, error: null };
     expectDenied(await call("?code=abc"));
     expect(m.signOut).toHaveBeenCalledOnce();
+    expect(m.queries.filter((q) => q[0] === "allowed_users")).toEqual([]);
     expect(m.audits).toEqual([
-      expect.objectContaining({ action: "login_denied", actor_id: "u1", details: { reason } }),
+      expect.objectContaining({
+        action: "login_denied",
+        actor_id: "u1",
+        details: { reason: "provider" },
+      }),
     ]);
   });
 
   it.each([
-    ["disattivato", { full_name: "M", role: "user", active: false }],
-    ["assente", null],
+    ["disattivato", { full_name: "M", role: "user", active: false, can_login: true }],
+    ["senza accesso (collega demo, can_login = false)", { full_name: "M", role: "user", active: true, can_login: false }],
+    ["assente (fuori elenco)", null],
+    ["con ruolo sconosciuto", { full_name: "M", role: "root", active: true, can_login: true }],
   ])("utente %s in allowed_users → logout, audit, denied", async (_n, row) => {
     m.row = row;
     expectDenied(await call("?code=abc"));
@@ -126,7 +134,7 @@ describe("GET /auth/callback", () => {
     expect(m.audits).toEqual([
       expect.objectContaining({
         action: "login_denied",
-        actor_email: "mario@example.com",
+        actor_email: "Mario.Rossi@Gmail.com",
         details: { reason: "not_allowed" },
       }),
     ]);

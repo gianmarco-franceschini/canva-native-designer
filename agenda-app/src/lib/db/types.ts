@@ -12,6 +12,8 @@ export type Database = {
       allowed_users: {
         Row: {
           active: boolean;
+          calendar_id: string | null;
+          can_login: boolean;
           created_at: string;
           created_by: string | null;
           email: string;
@@ -21,6 +23,8 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           active?: boolean;
+          calendar_id?: string | null;
+          can_login?: boolean;
           created_at?: string;
           created_by?: string | null;
           email: string;
@@ -29,6 +33,8 @@ export type Database = {
         };
         Update: {
           active?: boolean;
+          calendar_id?: string | null;
+          can_login?: boolean;
           created_at?: string;
           created_by?: string | null;
           email?: string;
@@ -39,20 +45,17 @@ export type Database = {
       };
       app_settings: {
         Row: {
-          allowed_domain: string;
           id: number;
           updated_at: string;
           work_hours: NonNullable<Json>;
         };
         ComputedFields: never;
         Insert: {
-          allowed_domain: string;
           id?: number;
           updated_at?: string;
           work_hours: NonNullable<Json>;
         };
         Update: {
-          allowed_domain?: string;
           id?: number;
           updated_at?: string;
           work_hours?: NonNullable<Json>;
@@ -252,6 +255,7 @@ export type Database = {
         Returns: {
           email: string;
           full_name: string;
+          calendar_id: string | null;
         }[];
       };
       revoke_user_sessions: { Args: { p_user_id: string }; Returns: undefined };

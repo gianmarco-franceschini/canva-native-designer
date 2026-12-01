@@ -57,7 +57,6 @@ const m = vi.hoisted(() => ({
 vi.mock("@/lib/auth/session", () => ({ requireAdmin: m.requireAdmin }));
 vi.mock("@/lib/supabase/server", () => ({ createServerSupabase: async () => m.user.db }));
 vi.mock("@/lib/supabase/admin", () => ({ createServiceSupabase: () => m.service.db }));
-vi.mock("@/lib/env", () => ({ serverEnv: () => ({ ALLOWED_DOMAIN: "azienda.it" }) }));
 vi.mock("next/cache", () => ({ revalidatePath: m.revalidatePath }));
 
 const actions = await import("./actions");
@@ -98,20 +97,26 @@ describe("autorizzazione", () => {
 });
 
 describe("addAllowedUser", () => {
-  it("rifiuta email fuori dominio", async () => {
-    const r = await actions.addAllowedUser({ email: "x@gmail.com", fullName: "X", role: "user" });
-    expect(r).toEqual({ ok: false, error: "Sono ammessi solo indirizzi del dominio aziendale." });
-    expect(m.user.calls).toEqual([]);
-  });
-
-  it.each(["x@azienda.it.evil.com", "x@sub.azienda.it", "non-una-email"])(
-    "rifiuta %s",
+  it.each(["x@gmail.com", "Mario.Rossi@GMAIL.com", "x@sub.azienda.it", "x@altro-dominio.org"])(
+    "accetta un'email di qualsiasi dominio: %s",
     async (email) => {
       const r = await actions.addAllowedUser({ email, fullName: "X", role: "user" });
-      expect(r.ok).toBe(false);
-      expect(m.user.calls).toEqual([]);
+      expect(r).toEqual({ ok: true });
+      expect(m.user.calls).toEqual([
+        expect.objectContaining({
+          table: "allowed_users",
+          op: "insert",
+          payload: { email: email.toLowerCase(), full_name: "X", role: "user", active: true },
+        }),
+      ]);
     },
   );
+
+  it.each(["non-una-email", "x@y@gmail.com", "x @gmail.com", ""])("rifiuta %j", async (email) => {
+    const r = await actions.addAllowedUser({ email, fullName: "X", role: "user" });
+    expect(r).toEqual({ ok: false, error: "Dati non validi." });
+    expect(m.user.calls).toEqual([]);
+  });
 
   it("rifiuta ruolo non valido", async () => {
     const r = await actions.addAllowedUser({

@@ -1,15 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isAllowedGoogleUser } from "@/lib/auth/domain";
-import { DENIED_PATH, findActiveAllowedUser } from "@/lib/auth/session";
+import { isGoogleUser } from "@/lib/auth/domain";
+import { authorizeGoogleUser, DENIED_PATH } from "@/lib/auth/session";
 import { createSupabaseRepo } from "@/lib/db/repo";
-import { serverEnv } from "@/lib/env";
 import { createServiceSupabase } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 /**
  * Ritorno dall'OAuth Google: scambia il codice (PKCE) per la sessione, poi ammette solo
- * account Google del dominio (email + claim `hd`) attivi in `allowed_users`. Ogni altro
- * esito → logout, audit `login_denied` (quando c'è un utente) e `/login?error=denied`.
+ * account Google presenti in `allowed_users`, attivi e con `can_login` (nessun controllo di
+ * dominio). Ogni altro esito → logout, audit `login_denied` (quando c'è un utente) e
+ * `/login?error=denied`.
  */
 export async function GET(request: NextRequest) {
   const origin = request.nextUrl.origin;
@@ -28,10 +28,9 @@ export async function GET(request: NextRequest) {
   const service = createServiceSupabase();
   let reason: string | null = null;
   try {
-    const email = user.email?.toLowerCase();
-    if (!email || !isAllowedGoogleUser(user, serverEnv().ALLOWED_DOMAIN)) {
-      reason = "domain";
-    } else if (!(await findActiveAllowedUser(service, email))) {
+    if (!isGoogleUser(user)) {
+      reason = "provider";
+    } else if (!(await authorizeGoogleUser(service, user))) {
       reason = "not_allowed";
     }
   } catch {

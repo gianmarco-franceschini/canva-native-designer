@@ -16,7 +16,6 @@ vi.mock("next/navigation", () => ({
     throw new Error("NOT_FOUND");
   },
 }));
-vi.mock("@/lib/env", () => ({ serverEnv: () => ({ ALLOWED_DOMAIN: "example.com" }) }));
 vi.mock("@/lib/supabase/server", () => ({
   createServerSupabase: async () => ({
     auth: { getUser: async () => ({ data: { user: m.user }, error: null }), signOut: m.signOut },
@@ -41,15 +40,15 @@ const { requireUser, requireAdmin, getApiUser } = await import("./session");
 
 const googleUser = (over: Record<string, unknown> = {}) => ({
   id: "u1",
-  email: "Mario@Example.com",
+  email: "Mario.Rossi@Gmail.com",
   app_metadata: { provider: "google" },
-  identities: [{ provider: "google", identity_data: { custom_claims: { hd: "example.com" } } }],
+  identities: [{ provider: "google", identity_data: {} }],
   ...over,
 });
 
 beforeEach(() => {
   m.user = googleUser();
-  m.row = { full_name: "Mario Rossi", role: "user", active: true };
+  m.row = { full_name: "Mario Rossi", role: "user", active: true, can_login: true };
   m.rowError = null;
   m.signOut.mockClear();
   m.queries = [];
@@ -62,16 +61,20 @@ describe("requireUser", () => {
     expect(m.signOut).not.toHaveBeenCalled();
   });
 
-  it("utente attivo: dati e ruolo da allowed_users, email minuscola", async () => {
-    m.row = { full_name: "Mario Rossi", role: "admin", active: true };
+  it("account Google personale (senza hd) in elenco: dati e ruolo da allowed_users, email minuscola", async () => {
+    m.row = { full_name: "Mario Rossi", role: "admin", active: true, can_login: true };
     await expect(requireUser()).resolves.toEqual({
       id: "u1",
-      email: "mario@example.com",
+      email: "mario.rossi@gmail.com",
       fullName: "Mario Rossi",
       role: "admin",
     });
     expect(m.queries).toEqual([
-      ["allowed_users", ["select", "full_name, role, active"], ["eq", "email", "mario@example.com"]],
+      [
+        "allowed_users",
+        ["select", "full_name, role, active, can_login"],
+        ["eq", "email", "mario.rossi@gmail.com"],
+      ],
     ]);
   });
 
@@ -82,9 +85,11 @@ describe("requireUser", () => {
   });
 
   it.each([
-    ["disattivato", { full_name: "M", role: "user", active: false }],
+    ["disattivato", { full_name: "M", role: "user", active: false, can_login: true }],
+    ["senza accesso (collega demo, can_login = false)", { full_name: "M", role: "user", active: true, can_login: false }],
+    ["con can_login mancante", { full_name: "M", role: "user", active: true }],
     ["assente", null],
-    ["ruolo sconosciuto", { full_name: "M", role: "root", active: true }],
+    ["ruolo sconosciuto", { full_name: "M", role: "root", active: true, can_login: true }],
   ])("utente %s → logout e /login?error=denied", async (_n, row) => {
     m.row = row;
     await expect(requireUser()).rejects.toThrow("REDIRECT:/login?error=denied");
@@ -92,17 +97,10 @@ describe("requireUser", () => {
   });
 
   it.each([
-    ["fuori dominio", googleUser({ email: "mario@gmail.com" })],
     ["senza email", googleUser({ email: undefined })],
+    ["con email malformata", googleUser({ email: "x@y@gmail.com" })],
     ["provider non google", googleUser({ app_metadata: { provider: "email" } })],
-    ["senza hd", googleUser({ identities: [{ provider: "google", identity_data: {} }] })],
-    [
-      "con hd solo in user_metadata (falsificabile)",
-      googleUser({
-        identities: [{ provider: "google", identity_data: {} }],
-        user_metadata: { custom_claims: { hd: "example.com" } },
-      }),
-    ],
+    ["senza app_metadata", googleUser({ app_metadata: undefined })],
   ])("utente %s → negato senza interrogare allowed_users", async (_n, user) => {
     m.user = user;
     await expect(requireUser()).rejects.toThrow("REDIRECT:/login?error=denied");
@@ -124,7 +122,7 @@ describe("requireUser", () => {
 
 describe("requireAdmin", () => {
   it("admin → utente", async () => {
-    m.row = { full_name: "A", role: "admin", active: true };
+    m.row = { full_name: "A", role: "admin", active: true, can_login: true };
     await expect(requireAdmin()).resolves.toMatchObject({ role: "admin" });
   });
 
@@ -143,17 +141,23 @@ describe("getApiUser", () => {
   it("utente attivo → utente", async () => {
     await expect(getApiUser()).resolves.toEqual({
       id: "u1",
-      email: "mario@example.com",
+      email: "mario.rossi@gmail.com",
       fullName: "Mario Rossi",
       role: "user",
     });
   });
 
   it("utente disattivato → null e logout (ricontrolla allowed_users)", async () => {
-    m.row = { full_name: "M", role: "user", active: false };
+    m.row = { full_name: "M", role: "user", active: false, can_login: true };
     await expect(getApiUser()).resolves.toBeNull();
     expect(m.signOut).toHaveBeenCalledOnce();
     expect(m.queries).toHaveLength(1);
+  });
+
+  it("utente con can_login = false → null e logout", async () => {
+    m.row = { full_name: "M", role: "user", active: true, can_login: false };
+    await expect(getApiUser()).resolves.toBeNull();
+    expect(m.signOut).toHaveBeenCalledOnce();
   });
 
   it("errore di lettura di allowed_users → lancia", async () => {

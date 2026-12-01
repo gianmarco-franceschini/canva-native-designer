@@ -3,7 +3,6 @@ import { UsersPanel, type AdminUserRow } from "@/components/admin/users-panel";
 import { WorkHoursPanel } from "@/components/admin/work-hours-panel";
 import { ALERT_ACTIONS, AUDIT_ACTION_LABELS, parseAuditFilter } from "@/lib/admin/audit-actions";
 import { requireAdmin } from "@/lib/auth/session";
-import { serverEnv } from "@/lib/env";
 import { DEFAULT_WORK_HOURS, TIME_ZONE, type WorkHours } from "@/lib/scheduling/types";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -78,7 +77,7 @@ export default async function AdminPage({
       <h1 className="m-0 text-[28px] font-bold">Amministrazione</h1>
 
       <div className="flex flex-wrap items-start gap-6">
-        <UsersPanel users={userRows} selfEmail={admin.email} domain={serverEnv().ALLOWED_DOMAIN} />
+        <UsersPanel users={userRows} selfEmail={admin.email} />
         <WorkHoursPanel workHours={asWorkHours(settings.data?.work_hours)} closures={closures.data ?? []} />
       </div>
 

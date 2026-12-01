@@ -6,7 +6,6 @@ const serverSchema = z.object({
   N8N_BASE_URL: z.string().url(),
   N8N_WEBHOOK_SECRET: z.string().min(1),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
-  ALLOWED_DOMAIN: z.string().min(1),
 });
 
 export type ServerEnv = z.infer<typeof serverSchema>;
@@ -18,7 +17,6 @@ export function serverEnv(): ServerEnv {
     N8N_BASE_URL: process.env.N8N_BASE_URL,
     N8N_WEBHOOK_SECRET: process.env.N8N_WEBHOOK_SECRET,
     SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
-    ALLOWED_DOMAIN: process.env.ALLOWED_DOMAIN,
   });
   if (!parsed.success) {
     const missing = parsed.error.issues.map((i) => i.path.join(".")).join(", ");

@@ -2,10 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { isAllowedEmail } from "@/lib/auth/domain";
 import { requireAdmin, type SessionUser } from "@/lib/auth/session";
 import { createSupabaseRepo, type DbClient } from "@/lib/db/repo";
-import { serverEnv } from "@/lib/env";
 import { createServiceSupabase } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -94,11 +92,8 @@ export async function addAllowedUser(input: {
   const admin = await requireAdmin();
   const parsed = addUserSchema.safeParse(input);
   if (!parsed.success) return fail(MSG_INVALID);
+  // Qualsiasi dominio (anche Gmail): l'accesso dipende solo dall'elenco.
   const { email, fullName, role } = parsed.data;
-  // Il trigger del DB applica la stessa regola: questo controllo dà un messaggio chiaro.
-  if (!isAllowedEmail(email, serverEnv().ALLOWED_DOMAIN)) {
-    return fail("Sono ammessi solo indirizzi del dominio aziendale.");
-  }
 
   const db = await createServerSupabase();
   const { error } = await db
