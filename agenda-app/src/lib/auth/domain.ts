@@ -25,17 +25,21 @@ export function isAllowedEmail(email: string | undefined, domain: string): boole
 export type GoogleUserLike = {
   email?: string;
   app_metadata?: { provider?: unknown };
-  user_metadata?: { custom_claims?: { hd?: unknown } };
+  identities?: { provider?: unknown; identity_data?: { custom_claims?: { hd?: unknown } } }[];
 };
 
 /**
  * Utente ammesso al login: provider Supabase `google`, email nel dominio e claim Google
- * `hd` (dominio Workspace, salvato da Supabase in `user_metadata.custom_claims.hd`)
- * identico al dominio configurato. Un account Google personale non ha `hd`: rifiutato.
+ * `hd` (dominio Workspace) identico al dominio configurato. Un account Google personale non
+ * ha `hd`: rifiutato.
+ *
+ * `hd` si legge dall'identità Google (`identities[].identity_data.custom_claims.hd`), scritta
+ * da GoTrue al login. Mai da `user_metadata`: l'utente può modificarlo con `updateUser`.
  */
 export function isAllowedGoogleUser(user: GoogleUserLike, domain: string): boolean {
   const wanted = normalizeDomain(domain);
-  const hd = user.user_metadata?.custom_claims?.hd;
+  const hd = user.identities?.find((i) => i.provider === "google")?.identity_data?.custom_claims
+    ?.hd;
   return (
     user.app_metadata?.provider === "google" &&
     typeof hd === "string" &&

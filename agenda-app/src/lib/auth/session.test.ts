@@ -43,7 +43,7 @@ const googleUser = (over: Record<string, unknown> = {}) => ({
   id: "u1",
   email: "Mario@Example.com",
   app_metadata: { provider: "google" },
-  user_metadata: { custom_claims: { hd: "example.com" } },
+  identities: [{ provider: "google", identity_data: { custom_claims: { hd: "example.com" } } }],
   ...over,
 });
 
@@ -95,7 +95,14 @@ describe("requireUser", () => {
     ["fuori dominio", googleUser({ email: "mario@gmail.com" })],
     ["senza email", googleUser({ email: undefined })],
     ["provider non google", googleUser({ app_metadata: { provider: "email" } })],
-    ["senza hd", googleUser({ user_metadata: {} })],
+    ["senza hd", googleUser({ identities: [{ provider: "google", identity_data: {} }] })],
+    [
+      "con hd solo in user_metadata (falsificabile)",
+      googleUser({
+        identities: [{ provider: "google", identity_data: {} }],
+        user_metadata: { custom_claims: { hd: "example.com" } },
+      }),
+    ],
   ])("utente %s → negato senza interrogare allowed_users", async (_n, user) => {
     m.user = user;
     await expect(requireUser()).rejects.toThrow("REDIRECT:/login?error=denied");

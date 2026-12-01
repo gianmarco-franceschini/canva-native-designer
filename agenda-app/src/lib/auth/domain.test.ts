@@ -33,11 +33,19 @@ describe("isAllowedEmail", () => {
   });
 });
 
+/** Utente Supabase: `hd` sta nell'identità Google (scritta da GoTrue), non in `user_metadata`. */
 function googleUser(over: { email?: string; provider?: unknown; hd?: unknown; noClaims?: boolean } = {}) {
   return {
     email: "email" in over ? over.email : "mario@example.com",
     app_metadata: { provider: "provider" in over ? over.provider : "google" },
-    user_metadata: over.noClaims ? {} : { custom_claims: { hd: "hd" in over ? over.hd : "example.com" } },
+    identities: [
+      {
+        provider: "google",
+        identity_data: over.noClaims
+          ? {}
+          : { custom_claims: { hd: "hd" in over ? over.hd : "example.com" } },
+      },
+    ],
   };
 }
 
@@ -67,5 +75,41 @@ describe("isAllowedGoogleUser", () => {
 
   it("rifiuta metadata assenti", () => {
     expect(isAllowedGoogleUser({ email: "mario@example.com" }, D)).toBe(false);
+  });
+
+  it("ignora hd in user_metadata (modificabile dall'utente): senza hd nell'identità → negato", () => {
+    const forged = {
+      ...googleUser({ noClaims: true }),
+      user_metadata: { custom_claims: { hd: "example.com" } },
+    };
+    expect(isAllowedGoogleUser(forged, D)).toBe(false);
+  });
+
+  it("legge hd solo dall'identità con provider google", () => {
+    const user = {
+      ...googleUser({ noClaims: true }),
+      identities: [
+        { provider: "email", identity_data: { custom_claims: { hd: "example.com" } } },
+        { provider: "google", identity_data: {} },
+      ],
+    };
+    expect(isAllowedGoogleUser(user, D)).toBe(false);
+    expect(
+      isAllowedGoogleUser(
+        {
+          ...user,
+          identities: [
+            { provider: "email", identity_data: {} },
+            { provider: "google", identity_data: { custom_claims: { hd: "example.com" } } },
+          ],
+        },
+        D,
+      ),
+    ).toBe(true);
+  });
+
+  it("rifiuta identità assenti o vuote", () => {
+    expect(isAllowedGoogleUser({ ...googleUser(), identities: [] }, D)).toBe(false);
+    expect(isAllowedGoogleUser({ ...googleUser(), identities: undefined }, D)).toBe(false);
   });
 });

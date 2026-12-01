@@ -52,7 +52,7 @@ const googleUser = (over: Record<string, unknown> = {}) => ({
   id: "u1",
   email: "mario@example.com",
   app_metadata: { provider: "google" },
-  user_metadata: { custom_claims: { hd: "example.com" } },
+  identities: [{ provider: "google", identity_data: { custom_claims: { hd: "example.com" } } }],
   ...over,
 });
 
@@ -96,8 +96,16 @@ describe("GET /auth/callback", () => {
 
   it.each([
     ["email fuori dominio", googleUser({ email: "x@evil-example.com" }), "domain"],
-    ["senza hd", googleUser({ user_metadata: {} }), "domain"],
-    ["hd diverso", googleUser({ user_metadata: { custom_claims: { hd: "other.com" } } }), "domain"],
+    ["senza hd", googleUser({ identities: [{ provider: "google", identity_data: {} }] }), "domain"],
+    [
+      "hd solo in user_metadata (falsificabile)",
+      googleUser({
+        identities: [{ provider: "google", identity_data: {} }],
+        user_metadata: { custom_claims: { hd: "example.com" } },
+      }),
+      "domain",
+    ],
+    ["hd diverso", googleUser({ identities: [{ provider: "google", identity_data: { custom_claims: { hd: "other.com" } } }] }), "domain"],
     ["provider non google", googleUser({ app_metadata: { provider: "email" } }), "domain"],
   ])("%s → logout, audit, denied", async (_n, user, reason) => {
     m.exchange = { data: { user }, error: null };
