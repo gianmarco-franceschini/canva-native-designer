@@ -51,3 +51,10 @@ Aggiornato: 2026-12-01. Branch: claude/internal-scheduling-webapp-rghx23 (HEAD c
 - Task 7: minor (deferred): saveDataSuccessExecution none in workflow settings; description length cap; base64 fallback in filesystem mode; non-atomic create (covered by app).
 - Task 8: minor (deferred): duplicate requireUser in layout+page (cache()); slot chips/"Torna alle" from design not built; chat reload not built; rate-limit burst.
 - Task 9: minor (deferred): no last-admin guard / no confirm on demoting others; conflict badge heuristic; timeline 08-19 fixed; supabase start needs -x postgres-meta (registry limits).
+
+## Aggiornamento 2026-12-04 — modalità demo personale
+- Spec: `docs/superpowers/specs/2026-12-01-agenda-demo-personale-design.md`; piano: `docs/superpowers/plans/2026-12-01-agenda-demo-personale.md` — Task 1 e 2 completati e revisionati (HEAD a4e7ffc).
+- Accesso: elenco `allowed_users` (active + can_login) + provider Google + email verificata da Google; nessun dominio, nessun `hd`.
+- Colleghi demo: `can_login=false` + `calendar_id` (calendario secondario dell'utente); il service mappa email↔calendarId.
+- Task 10 aggiornato: email Gmail dell'admin nel seed; app OAuth Google in modalità Testing (test users); verificare dal vivo che `email_verified` arrivi come JSON true e che un calendario secondario come invitato riceva l'evento; credenziale n8n sull'account personale; `AGENDA_SHARED_CALENDAR_ID` = calendario "Agenda demo".
+- Note minori aggiuntive: addDemoColleague non rifiuta un calendario già usato; nessun toggle can_login (se aggiunto, deve revocare le sessioni).
