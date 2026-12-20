@@ -2,6 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Avvocato divorzista a Verona | Avv. Barbara Fraccaroli</title>
 <meta name="description" content="Avv. Barbara Fraccaroli, avvocato di diritto di famiglia a Verona: separazione, divorzio, affidamento e mantenimento dei figli. Primo colloquio su appuntamento.">
@@ -22,8 +23,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"LegalService","name":"Avv. Barbara Fraccaroli – Studio Legale","url":"https://avv.barbarafraccaroli.it/","image":"https://avv.barbarafraccaroli.it/foto-barbara-fraccaroli.jpg","telephone":"+39 045 9690450","email":"avv.barbarafraccaroli@gmail.com","vatID":"IT03226640237","address":{"@type":"PostalAddress","streetAddress":"Rigaste San Zeno, 25","postalCode":"37123","addressLocality":"Verona","addressRegion":"VR","addressCountry":"IT"},"geo":{"@type":"GeoCoordinates","latitude":45.44064,"longitude":10.98401},"areaServed":"Verona","knowsAbout":["Diritto di famiglia","Diritto minorile","Separazione","Divorzio","Affidamento dei figli"],"founder":{"@type":"Person","name":"Barbara Fraccaroli","jobTitle":"Avvocato","alumniOf":"Università degli Studi di Modena e Reggio Emilia"}}
 </script>
-<style>
-:root{--navy:#14213d;--navy2:#1d2f55;--gold:#a8864a;--goldt:#7d5f2b;--goldl:#c9a96a;--cream:#f7f3ec;--ink:#22252b;--mute:#5d6470;--line:#e3dccd}
+<style>:root{--navy:#14213d;--navy2:#1d2f55;--gold:#a8864a;--goldt:#7d5f2b;--goldl:#c9a96a;--cream:#f7f3ec;--ink:#22252b;--mute:#5d6470;--line:#e3dccd}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{font-family:Georgia,"Times New Roman",serif;color:var(--ink);background:#fff;line-height:1.7;font-size:18px}
@@ -31,13 +31,13 @@ h1,h2,h3{font-weight:500;line-height:1.2;color:var(--navy)}
 a{color:inherit}
 .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
 .sans{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
-header .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+.site-header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);transition:box-shadow .3s ease}
+.site-header.scrolled{box-shadow:0 6px 24px rgba(20,33,61,.08)}
+.hd{display:flex;align-items:center;justify-content:space-between;height:72px;gap:20px}
 .brand{font-size:19px;color:var(--navy);text-decoration:none;letter-spacing:.02em}
 .brand small{display:block;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--goldt);font-family:system-ui,sans-serif}
-nav{display:flex;gap:26px;font-family:system-ui,sans-serif;font-size:14px}
-nav a{text-decoration:none;color:var(--mute)}nav a:hover{color:var(--navy)}
-.tel{font-family:system-ui,sans-serif;font-size:14px;background:var(--navy);color:#fff;padding:9px 16px;border-radius:2px;text-decoration:none}
+.tel{font-family:system-ui,sans-serif;font-size:14px;background:var(--navy);color:#fff!important;padding:10px 16px;border-radius:2px;text-decoration:none;transition:background .25s ease}
+.tel:hover{background:var(--navy2)}
 .hero{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:110px 0 120px}
 .hero h1{color:#fff;font-size:clamp(34px,5.5vw,58px);max-width:760px;font-weight:400}
 .hero p{max-width:600px;margin-top:24px;color:#d6dbe6;font-size:20px}
@@ -81,17 +81,113 @@ summary{cursor:pointer;font-size:20px;color:var(--navy);list-style-position:outs
 .map{margin-top:40px;border:1px solid var(--line);height:320px;width:100%}
 footer{background:var(--navy);color:#b9c0d0;padding:44px 0;font-family:system-ui,sans-serif;font-size:13px;line-height:1.8}
 footer a{color:#fff}
-@media(max-width:760px){.two{grid-template-columns:1fr;gap:34px}nav{display:none}.brand{font-size:17px}.tel{padding:8px 12px;font-size:13px}.hero p{font-size:18px}section{padding:64px 0}.hero{padding:80px 0}}
-.ph{width:200px;height:200px;object-fit:cover;border-radius:50%;border:3px solid var(--gold);display:block;margin-bottom:26px}</style>
+@media(max-width:760px){.two{grid-template-columns:1fr;gap:34px}.brand{font-size:17px}.hero p{font-size:18px}section{padding:64px 0}.hero{padding:80px 0}}
+.ph{width:200px;height:200px;object-fit:cover;border-radius:50%;border:3px solid var(--gold);display:block;margin-bottom:26px}
+.doc{padding:60px 0 80px;max-width:820px}.doc h2{font-size:28px;margin:44px 0 12px}.doc h3{font-size:21px;margin:26px 0 8px}.doc p,.doc li{font-size:18px;margin-bottom:12px}.doc ul{padding-left:22px}
+.crumbs{font-family:system-ui,sans-serif;font-size:13px;color:var(--mute);margin-bottom:22px}.crumbs a{color:var(--mute)}
+.lead{font-size:20px;color:var(--ink)}
+.cta{background:var(--navy);color:#fff;padding:40px 36px;margin-top:50px}.cta h2{color:#fff;margin:0 0 10px}.cta p{color:#d6dbe6}
+.note{font-family:system-ui,sans-serif;font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:18px;margin-top:40px}
+.card a{color:var(--navy);font-family:system-ui,sans-serif;font-size:14px}
+
+
+/* ---- Menu ---- */
+.menu{display:flex;align-items:center;gap:24px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14.5px}
+.menu>a:not(.tel),.dd-btn{position:relative;text-decoration:none;color:var(--mute);padding:8px 0;background:none;font:inherit;transition:color .25s ease}
+.menu>a:not(.tel)::after,.dd-btn::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:1.5px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .3s ease}
+.menu>a:not(.tel):hover,.dd-btn:hover,.dd.open .dd-btn{color:var(--navy)}
+.menu>a:not(.tel):hover::after,.dd-btn:hover::after{transform:scaleX(1)}
+.dd{position:relative}
+.dd-btn{display:flex;align-items:center;gap:7px;cursor:pointer}
+.chev{width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .3s ease}
+.dd.open .chev{transform:rotate(-135deg) translateY(-1px)}
+.dd-panel{position:absolute;top:calc(100% + 12px);left:-18px;min-width:280px;background:#fff;border:1px solid var(--line);box-shadow:0 18px 40px rgba(20,33,61,.12);padding:10px 0;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .25s ease,transform .25s ease,visibility .25s}
+.dd.open .dd-panel{opacity:1;visibility:visible;transform:none}
+.dd-panel a{display:block;padding:11px 20px;text-decoration:none;color:var(--ink);transition:background .2s ease,color .2s ease,padding .2s ease}
+.dd-panel a:hover,.dd-panel a[aria-current]{background:var(--cream);color:var(--navy);padding-left:24px}
+.dd-panel a[aria-current]{border-left:2px solid var(--gold)}
+.tel-m{display:none;font-family:system-ui,sans-serif;font-size:14px;color:var(--navy);text-decoration:none;border:1px solid var(--line);padding:9px 14px;margin-left:auto;transition:border-color .25s ease}.tel-m:hover{border-color:var(--gold)}
+.menu-btn{display:none;width:44px;height:44px;background:none;position:relative}
+.menu-btn span{position:absolute;left:11px;right:11px;height:2px;background:var(--navy);transition:transform .3s ease,opacity .2s ease}
+.menu-btn span:nth-child(1){top:15px}.menu-btn span:nth-child(2){top:21px}.menu-btn span:nth-child(3){top:27px}
+.menu-btn[aria-expanded="true"] span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.menu-btn[aria-expanded="true"] span:nth-child(2){opacity:0}
+.menu-btn[aria-expanded="true"] span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+@media(max-width:1020px){
+ .menu-btn{display:block}
+ .tel-m{display:inline-block}
+ .menu{position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 20px 30px rgba(20,33,61,.10);padding:0 24px;max-height:0;overflow:hidden;visibility:hidden;transition:max-height .4s ease,padding .4s ease,visibility .4s}
+ .menu.open{max-height:85vh;overflow:auto;padding:8px 24px 22px;visibility:visible}
+ .menu>a:not(.tel),.dd-btn{padding:15px 0;border-bottom:1px solid var(--line);font-size:16px;width:100%;text-align:left}
+ .menu>a:not(.tel)::after,.dd-btn::after{display:none}
+ .dd-btn{justify-content:space-between}
+ .dd-panel{position:static;min-width:0;border:0;box-shadow:none;padding:0;transform:none;opacity:1;visibility:visible;max-height:0;overflow:hidden;transition:max-height .35s ease}
+ .dd.open .dd-panel{max-height:300px}
+ .dd-panel a{padding:13px 16px;font-size:15px;border-bottom:1px solid var(--line)}
+ .menu .tel{margin-top:18px;text-align:center;padding:14px;font-size:16px}
+}
+/* ---- Transizioni ---- */
+.btn{transition:background .25s ease,border-color .25s ease,transform .25s ease,box-shadow .25s ease}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,33,61,.18)}
+.btn.ghost:hover{background:rgba(255,255,255,.08)}
+.card{transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease}
+.card.link{display:block;text-decoration:none;color:inherit}
+.card.link:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(20,33,61,.10);border-color:var(--gold)}
+.more{display:inline-block;margin-top:14px;font-family:system-ui,sans-serif;font-size:14px;color:var(--goldt);transition:transform .25s ease}
+.card.link:hover .more{transform:translateX(4px)}
+summary{transition:color .2s ease}summary:hover{color:var(--goldt)}
+details[open] summary{color:var(--goldt)}
+details[open] p{animation:fadeIn .35s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.hero h1,.hero p,.hero .btns,.hero .eyebrow{animation:heroIn .8s ease both}
+.hero p{animation-delay:.12s}.hero .btns{animation-delay:.24s}
+@keyframes heroIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+/* ---- Tablet ---- */
+@media(min-width:761px) and (max-width:1020px){
+ .wrap{padding:0 32px}
+ .two{gap:40px}
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .steps{grid-template-columns:repeat(2,1fr)}
+ section{padding:76px 0}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important}
+ .reveal{opacity:1;transform:none}
+ html{scroll-behavior:auto}
+}
+.brand small{white-space:nowrap}
+@media(max-width:480px){.hd{gap:10px}.brand{font-size:16px}.brand small{font-size:10px;letter-spacing:.14em}.tel-m{padding:8px 11px;font-size:13px}.menu-btn{width:40px}}
+summary{list-style:none;position:relative;padding-right:36px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";position:absolute;right:6px;top:50%;width:10px;height:10px;border-right:1.5px solid var(--goldt);border-bottom:1.5px solid var(--goldt);transform:translateY(-70%) rotate(45deg);transition:transform .3s ease}
+details[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
+</style>
 </head>
 <body>
 <div style="background:#fff4d6;color:#5a4300;font:14px system-ui,sans-serif;padding:10px 16px;text-align:center;border-bottom:1px solid #e8d49a">ANTEPRIMA – bozza non pubblicata. In anteprima il modulo di contatto non invia messaggi.</div>
 <a class="skip" href="#main">Vai al contenuto</a>
-<header>
- <div class="wrap">
-  <a class="brand" href="#main">Avv. Barbara Fraccaroli<small>Studio Legale · Verona</small></a>
-  <nav><a href="#studio">Lo studio</a><a href="#avvocato">L'avvocato</a><a href="#attivita">Attività</a><a href="#metodo">Metodo</a><a href="#domande">Domande</a><a href="#contatti">Contatti</a></nav>
-  <a class="tel" href="tel:+390459690450">045 9690450</a>
+<header class="site-header">
+ <div class="wrap hd">
+  <a class="brand" href="anteprima-sito-fraccaroli.html">Avv. Barbara Fraccaroli<small>Studio Legale · Verona</small></a>
+  <a class="tel-m" href="tel:+390459690450" aria-label="Chiama lo studio: 045 9690450">Chiama</a>
+  <button class="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Apri il menu"><span></span><span></span><span></span></button>
+  <nav id="menu" class="menu" aria-label="Menu principale">
+   <a href="#studio">Lo studio</a>
+   <a href="#avvocato">L'avvocato</a>
+   <div class="dd">
+    <button class="dd-btn" aria-expanded="false" aria-controls="dd-aree">Aree di attività <span class="chev" aria-hidden="true"></span></button>
+    <div class="dd-panel" id="dd-aree">
+     <a href="anteprima-separazione-divorzio.html">Separazione e divorzio</a>
+     <a href="anteprima-affidamento-figli.html">Affidamento e mantenimento dei figli</a>
+     <a href="#attivita">Tutte le aree</a>
+    </div>
+   </div>
+   <a href="#domande">Domande</a>
+   <a href="#contatti">Contatti</a>
+   <a class="tel" href="tel:+390459690450">045 9690450</a>
+  </nav>
  </div>
 </header>
 
@@ -135,9 +231,9 @@ footer a{color:#fff}
 <section id="attivita" class="alt"><div class="wrap">
   <h2>Aree di attività nel diritto di famiglia</h2><div class="rule"></div>
   <div class="grid">
-   <div class="card"><h3>Separazione e divorzio</h3><p>Separazioni consensuali e giudiziali, divorzio, negoziazione assistita.</p></div>
-   <div class="card"><h3>Figli e affidamento</h3><p>Affidamento, collocamento, tempi di frequentazione e tutela dei minori.</p></div>
-   <div class="card"><h3>Assegni e aspetti economici</h3><p>Mantenimento dei figli, assegno al coniuge, assegnazione della casa familiare.</p></div>
+   <a class="card link" href="anteprima-separazione-divorzio.html"><h3>Separazione e divorzio</h3><p>Separazioni consensuali e giudiziali, divorzio, negoziazione assistita.</p><span class="more">Approfondisci →</span></a>
+   <a class="card link" href="anteprima-affidamento-figli.html"><h3>Figli e affidamento</h3><p>Affidamento, collocamento, tempi di frequentazione e tutela dei minori.</p><span class="more">Approfondisci →</span></a>
+   <a class="card link" href="anteprima-affidamento-figli.html"><h3>Assegni e aspetti economici</h3><p>Mantenimento dei figli, assegno al coniuge, assegnazione della casa familiare.</p><span class="more">Approfondisci →</span></a>
    <div class="card"><h3>Accordi condivisi</h3><p>Ricerca di soluzioni concordate, anche con il supporto della mediazione familiare, per ridurre il conflitto.</p></div>
    <div class="card"><h3>Convivenze e unioni civili</h3><p>Accordi, tutela dei conviventi e dei figli nati fuori dal matrimonio.</p></div>
    <div class="card"><h3>Tutela delle persone</h3><p>Amministrazione di sostegno e tutela di persone fragili.</p></div>
@@ -198,7 +294,6 @@ footer a{color:#fff}
 (function(){
  var f=document.getElementById('cf'),e=document.getElementById('esito');
  document.getElementById('t').value=Math.floor(Date.now()/1000);
- document.getElementById('y').textContent=new Date().getFullYear();
  var q=new URLSearchParams(location.search).get('invio');
  if(q==='ok')e.textContent='Grazie, la tua richiesta è stata inviata.';
  if(q==='errore')e.textContent='Invio non riuscito. Chiama lo studio al 045 9690450.';
@@ -208,6 +303,63 @@ footer a{color:#fff}
   .then(function(r){if(!r.headers.get('content-type')||r.headers.get('content-type').indexOf('json')<0)throw 0;return r.json()}).then(function(d){e.textContent=d.message;if(d.ok)f.reset();b.disabled=false})
   .catch(function(){e.textContent='Invio non riuscito. Chiama lo studio al 045 9690450.';b.disabled=false});
  });
+})();
+</script>
+<script>(function(){
+  var header=document.querySelector('.site-header');
+  var btn=document.querySelector('.menu-btn');
+  var menu=document.getElementById('menu');
+  var dd=document.querySelector('.dd');
+  var ddBtn=document.querySelector('.dd-btn');
+  var desktop=window.matchMedia('(min-width:1021px)');
+
+  function setMenu(open){
+    menu.classList.toggle('open',open);
+    btn.setAttribute('aria-expanded',open);
+    btn.setAttribute('aria-label',open?'Chiudi il menu':'Apri il menu');
+  }
+  function setDd(open){
+    dd.classList.toggle('open',open);
+    ddBtn.setAttribute('aria-expanded',open);
+  }
+  if(btn&&menu){
+    btn.addEventListener('click',function(){setMenu(!menu.classList.contains('open'))});
+    menu.addEventListener('click',function(e){
+      if(e.target.closest('a')){setMenu(false);setDd(false);}
+    });
+  }
+  if(dd&&ddBtn){
+    ddBtn.addEventListener('click',function(e){e.stopPropagation();setDd(!dd.classList.contains('open'))});
+    dd.addEventListener('mouseenter',function(){if(desktop.matches)setDd(true)});
+    dd.addEventListener('mouseleave',function(){if(desktop.matches)setDd(false)});
+    document.addEventListener('click',function(e){if(!dd.contains(e.target))setDd(false)});
+  }
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){
+      if(dd&&dd.classList.contains('open')){setDd(false);ddBtn.focus();}
+      else if(menu&&menu.classList.contains('open')){setMenu(false);btn.focus();}
+    }
+  });
+  desktop.addEventListener&&desktop.addEventListener('change',function(){setMenu(false);setDd(false)});
+
+  function onScroll(){header&&header.classList.toggle('scrolled',window.scrollY>8)}
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+  var y=document.getElementById('y');if(y)y.textContent=new Date().getFullYear();
+
+  if('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    var els=document.querySelectorAll('section h2, .rule, .card, .steps > div, .info p, .box, details, .ph, form, .doc h2, .doc > p, .doc ul, .cta');
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}});
+    },{rootMargin:'0px 0px -8% 0px',threshold:0.08});
+    els.forEach(function(el,i){
+      var r=el.getBoundingClientRect();
+      if(r.top<window.innerHeight)return;
+      el.classList.add('reveal');
+      if(el.matches('.card, .steps > div'))el.style.transitionDelay=(Array.prototype.indexOf.call(el.parentNode.children,el)%4)*80+'ms';
+      io.observe(el);
+    });
+  }
 })();
 </script>
 </body>

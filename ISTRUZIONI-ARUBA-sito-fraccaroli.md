@@ -12,12 +12,15 @@ Il sito è nella cartella `studio-fraccaroli/`. Questo file di istruzioni NON va
 
 ## 1. File da caricare
 
-Tutto il contenuto della cartella `studio-fraccaroli/`:
+Tutto il contenuto della cartella `studio-fraccaroli/`, **mantenendo le sottocartelle**:
 
 | File | A cosa serve |
 |---|---|
 | `index.html` | la pagina del sito |
 | `privacy.html` | l'informativa privacy |
+| `separazione-divorzio/` (cartella con `index.html`) | la pagina Separazione e divorzio |
+| `affidamento-figli/` (cartella con `index.html`) | la pagina Affidamento dei figli |
+| `style.css`, `main.js` | aspetto grafico, menu e animazioni di tutte le pagine |
 | `contact.php` | invio del modulo di contatto |
 | `foto-barbara-fraccaroli.jpg` | la foto |
 | `og-image.jpg` | l'immagine che appare quando il sito viene condiviso (WhatsApp, Facebook, LinkedIn) |
