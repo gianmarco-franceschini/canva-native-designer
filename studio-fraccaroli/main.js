@@ -119,3 +119,36 @@
     .catch(function(){e.textContent='Invio non riuscito. Chiami lo studio al 045 9690450.';b.disabled=false});
   });
 })();
+
+/* Scorrimento morbido verso le sezioni (uguale su tutti i browser) */
+(function(){
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function headerH(){var h=document.querySelector('.site-header');return h?h.offsetHeight:0}
+  function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
+  function smoothTo(el){
+    var start=window.scrollY,target=Math.max(0,el.getBoundingClientRect().top+start-headerH()-12);
+    if(reduce){window.scrollTo(0,target);return}
+    var dist=target-start,dur=Math.min(1100,Math.max(450,Math.abs(dist)*0.45)),t0=null;
+    document.documentElement.style.scrollBehavior='auto';
+    function step(ts){if(t0===null)t0=ts;var p=Math.min(1,(ts-t0)/dur);window.scrollTo(0,start+dist*ease(p));
+      if(p<1)requestAnimationFrame(step);else document.documentElement.style.scrollBehavior=''}
+    requestAnimationFrame(step);
+  }
+  window.smoothTo=smoothTo;
+  document.addEventListener('click',function(ev){
+    var a=ev.target.closest&&ev.target.closest('a[href*="#"]');if(!a||a.hasAttribute('data-appt'))return;
+    var url=new URL(a.href,location.href);
+    if(url.pathname!==location.pathname||!url.hash||url.hash.length<2)return;
+    var el=document.getElementById(decodeURIComponent(url.hash.slice(1)));if(!el)return;
+    ev.preventDefault();smoothTo(el);history.pushState(null,'',url.hash);
+  });
+  /* Voce del menu evidenziata in base alla sezione visibile */
+  var links=[].slice.call(document.querySelectorAll('.menu>a[href*="#"]')).filter(function(a){var u=new URL(a.href,location.href);return u.pathname===location.pathname&&document.getElementById(u.hash.slice(1))});
+  if(!links.length)return;
+  var ticking=false;
+  function spy(){ticking=false;var y=headerH()+80,cur=null;
+    links.forEach(function(a){var s=document.getElementById(new URL(a.href).hash.slice(1));if(s.getBoundingClientRect().top<=y)cur=a});
+    if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4)cur=links[links.length-1];
+    links.forEach(function(a){a.classList.toggle('active',a===cur)})}
+  window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(spy)}},{passive:true});spy();
+})();

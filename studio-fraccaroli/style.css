@@ -186,3 +186,12 @@ dialog.appt[open]{animation:apptIn .28s ease}
 @media(max-width:560px){.appt-f{padding:26px 20px 20px}.appt-2{grid-template-columns:1fr}.appt-f h2{font-size:24px}}
 @media(prefers-reduced-motion:reduce){dialog.appt[open]{animation:none}}
 .form-intro{font-family:system-ui,sans-serif;font-size:15px;color:var(--mute);margin-bottom:4px}
+/* Scorrimento: le sezioni non finiscono sotto l'intestazione */
+html{scroll-padding-top:84px}
+.menu>a.active{color:var(--navy)}
+.menu>a.active::after{transform:scaleX(1)}
+/* Passaggio morbido tra le pagine (browser che lo supportano) */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
+main{animation:pageIn .45s ease both}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
