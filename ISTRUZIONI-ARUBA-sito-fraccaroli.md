@@ -21,6 +21,7 @@ Tutto il contenuto della cartella `studio-fraccaroli/`, **mantenendo le sottocar
 | `separazione-divorzio/` (cartella con `index.html`) | la pagina Separazione e divorzio |
 | `affidamento-figli/` (cartella con `index.html`) | la pagina Affidamento dei figli |
 | `mediazione-familiare/` (cartella con `index.html`) | la pagina Mediazione familiare |
+| `amministrazione-di-sostegno/` (cartella con `index.html`) | la pagina Amministrazione di sostegno |
 | `style.css`, `main.js` | aspetto grafico, menu e animazioni di tutte le pagine |
 | `contact.php` | invio del modulo di contatto |
 | `foto-barbara-fraccaroli.jpg` | la foto |
