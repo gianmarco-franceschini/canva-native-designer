@@ -67,3 +67,55 @@
     window.addEventListener('beforeprint',function(){els.forEach(function(el){el.classList.add('in')})});
   }
 })();
+
+/* Modulo "Richiedi un appuntamento" (finestra a comparsa) */
+(function(){
+  var triggers=document.querySelectorAll('[data-appt]');
+  if(!triggers.length||!window.HTMLDialogElement)return; // senza supporto resta il link ai contatti
+  var css=document.querySelector('link[rel="stylesheet"][href$="style.css"]');
+  var action=css?css.href.replace(/style\.css(\?.*)?$/,'contact.php'):'contact.php';
+  var privacy=action.replace(/contact\.php$/,'privacy.html');
+  var d=document.createElement('dialog');d.className='appt';d.setAttribute('aria-labelledby','appt-title');
+  d.innerHTML=
+  '<form method="post" action="'+action+'" class="appt-f">'+
+  '<button type="button" class="appt-x" aria-label="Chiudi">×</button>'+
+  '<h2 id="appt-title">Richiedi un appuntamento</h2>'+
+  '<p class="appt-intro">Compili i campi: lo studio la ricontatterà per concordare giorno e ora del colloquio.</p>'+
+  '<input type="hidden" name="tipo" value="appuntamento"><input type="hidden" name="t">'+
+  '<div aria-hidden="true" style="position:absolute;left:-9999px"><label>Non compilare<input name="sito_web" tabindex="-1" autocomplete="off"></label></div>'+
+  '<label>Nome e cognome *<input name="nome" required maxlength="100" autocomplete="name"></label>'+
+  '<div class="appt-2"><label>Telefono *<input name="telefono" type="tel" required maxlength="40" autocomplete="tel"></label>'+
+  '<label>Email *<input name="email" type="email" required maxlength="150" autocomplete="email"></label></div>'+
+  '<label>Argomento<select name="area"><option>Separazione o divorzio</option><option>Affidamento e mantenimento dei figli</option><option>Mediazione familiare</option><option>Amministrazione di sostegno</option><option>Convivenze e unioni civili</option><option>Altro</option></select></label>'+
+  '<fieldset><legend>Giorni preferiti</legend><div class="appt-days">'+
+  ['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì'].map(function(g){return '<label class="pill"><input type="checkbox" name="giorni[]" value="'+g+'"><span>'+g+'</span></label>'}).join('')+
+  '</div></fieldset>'+
+  '<fieldset><legend>Fascia oraria</legend><div class="appt-days">'+
+  ['Indifferente','Mattina','Pomeriggio'].map(function(g,i){return '<label class="pill"><input type="radio" name="fascia" value="'+g+'"'+(i?'':' checked')+'><span>'+g+'</span></label>'}).join('')+
+  '</div></fieldset>'+
+  '<label>Breve nota (facoltativa)<textarea name="messaggio" maxlength="2000" placeholder="Non inserisca dati sensibili"></textarea></label>'+
+  '<label class="chk"><input type="checkbox" name="privacy" value="1" required><span>Ho letto l\'<a href="'+privacy+'" target="_blank">informativa privacy</a> e acconsento al trattamento dei dati per essere ricontattato/a.</span></label>'+
+  '<button class="btn" type="submit">Invia la richiesta</button>'+
+  '<p class="appt-esito" role="status" aria-live="polite"></p>'+
+  '<p class="appt-alt">Preferisce telefonare? <a href="tel:+390459690450">045 9690450</a></p>'+
+  '</form>';
+  document.body.appendChild(d);
+  var f=d.querySelector('form'),e=d.querySelector('.appt-esito'),last;
+  function open(ev){ev.preventDefault();last=this;f.t.value=Math.floor(Date.now()/1000);e.textContent='';
+    var m=document.getElementById('menu');if(m&&m.classList.contains('open')){var mb=document.querySelector('.menu-btn');if(mb)mb.click()}
+    var a=this.getAttribute('data-area');if(a)f.area.value=a;
+    d.showModal();document.documentElement.classList.add('noscroll');setTimeout(function(){f.nome.focus()},50)}
+  for(var i=0;i<triggers.length;i++)triggers[i].addEventListener('click',open);
+  function close(){d.close()}
+  d.addEventListener('close',function(){document.documentElement.classList.remove('noscroll');if(last)last.focus()});
+  d.querySelector('.appt-x').addEventListener('click',close);
+  window.addEventListener('hashchange',function(){if(d.open)close()});
+  d.addEventListener('click',function(ev){if(ev.target===d)close()});
+  f.addEventListener('submit',function(ev){
+    ev.preventDefault();var b=f.querySelector('button[type=submit]');b.disabled=true;e.textContent='Invio in corso…';
+    fetch(action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}})
+    .then(function(r){if((r.headers.get('content-type')||'').indexOf('json')<0)throw 0;return r.json()})
+    .then(function(x){e.textContent=x.message;if(x.ok){f.reset()}b.disabled=false})
+    .catch(function(){e.textContent='Invio non riuscito. Chiami lo studio al 045 9690450.';b.disabled=false});
+  });
+})();

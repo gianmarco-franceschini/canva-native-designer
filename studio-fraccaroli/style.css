@@ -155,3 +155,33 @@ footer .fcol a:hover{border-bottom-color:#fff}
 footer .fbottom{border-top:1px solid rgba(255,255,255,.12);padding-top:20px;font-size:12px;color:#9aa3b6}
 @media(max-width:1020px){footer .fgrid{grid-template-columns:1fr 1fr}footer .fgrid .fcol:first-child{grid-column:1/-1}}
 @media(max-width:760px){footer .fgrid{grid-template-columns:1fr;gap:26px}}
+/* Finestra richiesta appuntamento */
+html.noscroll{overflow:hidden}
+dialog.appt{border:0;padding:0;margin:auto;overflow:auto;overscroll-behavior:contain;width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:#fff;color:var(--navy);box-shadow:0 30px 80px rgba(10,20,40,.35)}
+dialog.appt::backdrop{background:rgba(14,22,42,.62)}
+dialog.appt[open]{animation:apptIn .28s ease}
+@keyframes apptIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.appt-f{position:relative;padding:34px 34px 26px;display:grid;gap:14px;font-family:system-ui,sans-serif}
+.appt-f h2{font-family:Georgia,serif;font-weight:400;font-size:28px;padding-right:40px}
+.appt-intro{color:var(--mute);font-size:15px;margin-top:-6px}
+.appt-f>label,.appt-2 label{display:grid;gap:6px;font-size:13px;font-weight:600;letter-spacing:.02em}
+.appt-f input:not([type=checkbox]):not([type=radio]),.appt-f select,.appt-f textarea{font:16px system-ui,sans-serif;padding:11px 12px;border:1px solid var(--line);background:#fff;color:var(--navy);width:100%;font-weight:400}
+.appt-f textarea{min-height:80px;resize:vertical}
+.appt-f input:focus,.appt-f select:focus,.appt-f textarea:focus{outline:2px solid var(--goldt);outline-offset:1px}
+.appt-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.appt-f fieldset{border:0;padding:0;margin:0}
+.appt-f legend{font-size:13px;font-weight:600;margin-bottom:8px}
+.appt-days{display:flex;flex-wrap:wrap;gap:8px}
+.pill{cursor:pointer}
+.pill input{position:absolute;opacity:0;width:1px;height:1px}
+.pill span{display:inline-block;padding:8px 14px;border:1px solid var(--line);font-size:14px;transition:background .2s,color .2s,border-color .2s}
+.pill input:checked+span{background:var(--navy);color:#fff;border-color:var(--navy)}
+.pill input:focus-visible+span{outline:2px solid var(--goldt);outline-offset:2px}
+.appt-f .chk{font-weight:400;font-size:13px;display:flex;gap:10px;align-items:flex-start}
+.appt-f .btn{width:100%;border:0;cursor:pointer}
+.appt-esito{font-size:15px;min-height:20px}
+.appt-alt{font-size:14px;color:var(--mute);text-align:center}
+.appt-alt a{color:var(--navy)}
+.appt-x{position:absolute;top:14px;right:16px;width:40px;height:40px;border:0;background:transparent;font-size:30px;line-height:1;color:var(--navy);cursor:pointer}
+@media(max-width:560px){.appt-f{padding:26px 20px 20px}.appt-2{grid-template-columns:1fr}.appt-f h2{font-size:24px}}
+@media(prefers-reduced-motion:reduce){dialog.appt[open]{animation:none}}

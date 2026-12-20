@@ -1,6 +1,6 @@
 # Pubblicare il sito dell'Avv. Barbara Fraccaroli su Aruba
 
-Il sito è nella cartella `studio-fraccaroli/`. Questo file di istruzioni NON va caricato online.
+Il sito è nella cartella `studio-fraccaroli/`. Questo file di istruzioni e la cartella `anteprima/` NON vanno caricati online.
 
 ## 0. Prima di iniziare: cosa serve
 
@@ -16,15 +16,15 @@ Tutto il contenuto della cartella `studio-fraccaroli/`, **mantenendo le sottocar
 
 | File | A cosa serve |
 |---|---|
-| `index.html` | la pagina del sito |
+| `index.html` | la pagina principale (home) |
 | `privacy.html` | l'informativa privacy |
 | `404.html` | la pagina "pagina non trovata" (funziona quando il sito è nella cartella principale del dominio) |
 | `separazione-divorzio/` (cartella con `index.html`) | la pagina Separazione e divorzio |
 | `affidamento-figli/` (cartella con `index.html`) | la pagina Affidamento dei figli |
 | `mediazione-familiare/` (cartella con `index.html`) | la pagina Mediazione familiare |
 | `amministrazione-di-sostegno/` (cartella con `index.html`) | la pagina Amministrazione di sostegno |
-| `style.css`, `main.js` | aspetto grafico, menu e animazioni di tutte le pagine |
-| `contact.php` | invio del modulo di contatto |
+| `style.css`, `main.js` | aspetto grafico, menu, animazioni e finestra "Richiedi un appuntamento" di tutte le pagine |
+| `contact.php` | invio via email del modulo di contatto e della richiesta di appuntamento |
 | `foto-barbara-fraccaroli.jpg` | la foto |
 | `og-image.jpg` | l'immagine che appare quando il sito viene condiviso (WhatsApp, Facebook, LinkedIn) |
 | `favicon.svg` | l'icona nella scheda del browser |
@@ -33,7 +33,7 @@ Tutto il contenuto della cartella `studio-fraccaroli/`, **mantenendo le sottocar
 
 ## 2. Creare la casella mittente per il modulo
 
-Il modulo invia le email da `noreply@avv.barbarafraccaroli.it` (o il dominio scelto). Perché non finiscano nello spam:
+I moduli (contatto e richiesta di appuntamento) inviano le email da `noreply@avv.barbarafraccaroli.it` (o il dominio scelto). Perché non finiscano nello spam:
 
 1. Pannello Aruba → **Email** → *Gestione caselle* → crea la casella `noreply@<dominio>` (anche se nessuno la leggerà).
 2. Se il dominio usato è diverso da `avv.barbarafraccaroli.it`, aprire `contact.php` con un editor di testo e cambiare la **riga 5** (`$MITTENTE = ...`) con l'indirizzo creato.
@@ -62,14 +62,21 @@ Il modulo invia le email da `noreply@avv.barbarafraccaroli.it` (o il dominio sce
 ## 5. Controlli dopo la pubblicazione
 
 - [ ] Il sito si apre da computer e da telefono, con il lucchetto.
-- [ ] Il numero di telefono, toccato dal cellulare, avvia la chiamata.
-- [ ] La mappa mostra la posizione corretta (Rigaste San Zeno 25); se il segnaposto è spostato, segnalarlo.
-- [ ] **Modulo di contatto**: inviare un messaggio di prova e verificare che arrivi su avv.barbarafraccaroli@gmail.com (controllare anche *Spam*). Rispondendo all'email, la risposta deve andare all'indirizzo inserito nel modulo.
-- [ ] La pagina "Informativa privacy" si apre dal footer e dal modulo.
+- [ ] Dal cellulare, il pulsante **"Chiama 045 9690450"** (e "Chiama" in alto) avvia la chiamata allo studio.
+- [ ] Toccando l'**indirizzo** (sezione Contatti e fondo pagina) si apre Google Maps su Rigaste San Zeno 25; toccando l'**email** si apre il programma di posta.
+- [ ] **Richiesta di appuntamento**: premere "Richiedi un appuntamento" (in alto nella home e in fondo a ogni pagina di approfondimento). Si apre una finestra con nome, telefono, email, argomento, giorni e fascia oraria preferiti. Inviare una richiesta di prova: deve arrivare su avv.barbarafraccaroli@gmail.com con oggetto *"Richiesta appuntamento – Nome"* (controllare anche *Spam*).
+- [ ] **Modulo di contatto** (sezione Contatti della home): inviare un messaggio di prova e verificare che arrivi con oggetto *"Richiesta dal sito – Nome"*. Rispondendo all'email, la risposta deve andare all'indirizzo inserito nel modulo.
+- [ ] La pagina "Informativa privacy" si apre dal fondo pagina e da entrambi i moduli.
+- [ ] Scrivendo un indirizzo inesistente (es. `/prova-123`) compare la pagina "pagina non trovata" del sito.
 
 ## 6. Se si usa un indirizzo diverso da avv.barbarafraccaroli.it
 
-L'indirizzo compare in: `index.html` (canonical, anteprima social, dati per Google), `robots.txt`, `sitemap.xml`, `.htaccess` (ultima riga) e `contact.php` (riga 5). Vanno aggiornati tutti.
+L'indirizzo compare in: tutte le pagine `.html` (canonical, anteprima social, dati per Google), `robots.txt`, `sitemap.xml`, `.htaccess` (ultima riga) e `contact.php` (riga 5). Vanno aggiornati tutti.
+
+## 6-bis. Se cambiano telefono o email
+
+- **Email che riceve i moduli**: solo `contact.php`, riga 4 (`$DESTINATARIO = ...`).
+- **Numero di telefono**: compare in tutte le pagine `.html`, in `main.js` (finestra appuntamento) e nei messaggi di errore di `contact.php`. Conviene chiedere di aggiornarlo con una sostituzione automatica su tutti i file, per non dimenticarne nessuno.
 
 ## 7. Facoltativo ma consigliato
 

@@ -159,10 +159,40 @@ footer .fcol a:hover{border-bottom-color:#fff}
 footer .fbottom{border-top:1px solid rgba(255,255,255,.12);padding-top:20px;font-size:12px;color:#9aa3b6}
 @media(max-width:1020px){footer .fgrid{grid-template-columns:1fr 1fr}footer .fgrid .fcol:first-child{grid-column:1/-1}}
 @media(max-width:760px){footer .fgrid{grid-template-columns:1fr;gap:26px}}
+/* Finestra richiesta appuntamento */
+html.noscroll{overflow:hidden}
+dialog.appt{border:0;padding:0;margin:auto;overflow:auto;overscroll-behavior:contain;width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:#fff;color:var(--navy);box-shadow:0 30px 80px rgba(10,20,40,.35)}
+dialog.appt::backdrop{background:rgba(14,22,42,.62)}
+dialog.appt[open]{animation:apptIn .28s ease}
+@keyframes apptIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.appt-f{position:relative;padding:34px 34px 26px;display:grid;gap:14px;font-family:system-ui,sans-serif}
+.appt-f h2{font-family:Georgia,serif;font-weight:400;font-size:28px;padding-right:40px}
+.appt-intro{color:var(--mute);font-size:15px;margin-top:-6px}
+.appt-f>label,.appt-2 label{display:grid;gap:6px;font-size:13px;font-weight:600;letter-spacing:.02em}
+.appt-f input:not([type=checkbox]):not([type=radio]),.appt-f select,.appt-f textarea{font:16px system-ui,sans-serif;padding:11px 12px;border:1px solid var(--line);background:#fff;color:var(--navy);width:100%;font-weight:400}
+.appt-f textarea{min-height:80px;resize:vertical}
+.appt-f input:focus,.appt-f select:focus,.appt-f textarea:focus{outline:2px solid var(--goldt);outline-offset:1px}
+.appt-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.appt-f fieldset{border:0;padding:0;margin:0}
+.appt-f legend{font-size:13px;font-weight:600;margin-bottom:8px}
+.appt-days{display:flex;flex-wrap:wrap;gap:8px}
+.pill{cursor:pointer}
+.pill input{position:absolute;opacity:0;width:1px;height:1px}
+.pill span{display:inline-block;padding:8px 14px;border:1px solid var(--line);font-size:14px;transition:background .2s,color .2s,border-color .2s}
+.pill input:checked+span{background:var(--navy);color:#fff;border-color:var(--navy)}
+.pill input:focus-visible+span{outline:2px solid var(--goldt);outline-offset:2px}
+.appt-f .chk{font-weight:400;font-size:13px;display:flex;gap:10px;align-items:flex-start}
+.appt-f .btn{width:100%;border:0;cursor:pointer}
+.appt-esito{font-size:15px;min-height:20px}
+.appt-alt{font-size:14px;color:var(--mute);text-align:center}
+.appt-alt a{color:var(--navy)}
+.appt-x{position:absolute;top:14px;right:16px;width:40px;height:40px;border:0;background:transparent;font-size:30px;line-height:1;color:var(--navy);cursor:pointer}
+@media(max-width:560px){.appt-f{padding:26px 20px 20px}.appt-2{grid-template-columns:1fr}.appt-f h2{font-size:24px}}
+@media(prefers-reduced-motion:reduce){dialog.appt[open]{animation:none}}
 
 html{scroll-behavior:auto}</style></head>
 <body>
-<div style="background:#fff4d6;color:#5a4300;font:14px system-ui,sans-serif;padding:10px 16px;text-align:center;border-bottom:1px solid #e8d49a">ANTEPRIMA COMPLETA – bozza non pubblicata. Tutte le pagine sono in questo file; il modulo di contatto qui non invia messaggi.</div>
+<div style="background:#fff4d6;color:#5a4300;font:14px system-ui,sans-serif;padding:10px 16px;text-align:center;border-bottom:1px solid #e8d49a">ANTEPRIMA COMPLETA – bozza non pubblicata. Tutte le pagine sono in questo file; i moduli qui non inviano messaggi.</div>
 <header class="site-header">
  <div class="wrap hd">
   <a class="brand" href="#/home">Avv. Barbara Fraccaroli<small>Studio Legale · Verona</small></a>
@@ -191,7 +221,7 @@ html{scroll-behavior:auto}</style></head>
 <span class="eyebrow">Separazioni · Divorzi · Affidamento dei figli</span>
 <h1>Avvocato di diritto di famiglia a Verona</h1>
 <p>L'Avv. Barbara Fraccaroli assiste persone e famiglie di Verona e provincia in separazioni, divorzi, affidamento e mantenimento dei figli, con ascolto e riservatezza.</p>
-<div class="btns"><a class="btn" href="#/home/contatti">Richiedi un appuntamento</a><a class="btn ghost" href="tel:+390459690450">Chiama lo studio</a></div>
+<div class="btns"><a class="btn" href="#/home/contatti" data-appt>Richiedi un appuntamento</a><a class="btn ghost" href="tel:+390459690450" aria-label="Chiama lo studio al numero 045 9690450">Chiama 045 9690450</a></div>
 </div></div>
 
 <section id="studio"><div class="wrap two">
@@ -282,7 +312,7 @@ html{scroll-behavior:auto}</style></head>
   <div class="cta">
    <h2>Fissare un primo colloquio</h2>
    <p>Lo studio riceve su appuntamento in <a href="https://www.google.com/maps/search/?api=1&amp;query=Rigaste+San+Zeno+25+37123+Verona" target="_blank" rel="noopener">Rigaste San Zeno 25, a Verona</a>. Può telefonare o scrivere tramite il modulo di contatto.</p>
-   <div class="btns"><a class="btn" href="tel:+390459690450">Chiama lo 045 9690450</a><a class="btn ghost" href="#/home/contatti">Scrivi allo studio</a></div>
+   <div class="btns"><a class="btn" href="#/home/contatti" data-appt data-area="Separazione o divorzio">Richiedi un appuntamento</a><a class="btn ghost" href="tel:+390459690450" aria-label="Chiama lo studio al numero 045 9690450">Chiama 045 9690450</a></div>
   </div>
   <p class="note">Le informazioni di questa pagina hanno carattere generale, sono aggiornate alla data di pubblicazione e non sostituiscono una consulenza sul caso specifico.</p>
 </main>
@@ -325,7 +355,7 @@ html{scroll-behavior:auto}</style></head>
   <div class="cta">
    <h2>Fissare un primo colloquio</h2>
    <p>Lo studio riceve su appuntamento in <a href="https://www.google.com/maps/search/?api=1&amp;query=Rigaste+San+Zeno+25+37123+Verona" target="_blank" rel="noopener">Rigaste San Zeno 25, a Verona</a>. Può telefonare o scrivere tramite il modulo di contatto.</p>
-   <div class="btns"><a class="btn" href="tel:+390459690450">Chiama lo 045 9690450</a><a class="btn ghost" href="#/home/contatti">Scrivi allo studio</a></div>
+   <div class="btns"><a class="btn" href="#/home/contatti" data-appt data-area="Affidamento e mantenimento dei figli">Richiedi un appuntamento</a><a class="btn ghost" href="tel:+390459690450" aria-label="Chiama lo studio al numero 045 9690450">Chiama 045 9690450</a></div>
   </div>
   <p class="note">Le informazioni di questa pagina hanno carattere generale, sono aggiornate alla data di pubblicazione e non sostituiscono una consulenza sul caso specifico.</p>
 </main>
@@ -368,7 +398,7 @@ html{scroll-behavior:auto}</style></head>
   <div class="cta">
    <h2>Fissare un primo colloquio</h2>
    <p>Lo studio riceve su appuntamento in <a href="https://www.google.com/maps/search/?api=1&amp;query=Rigaste+San+Zeno+25+37123+Verona" target="_blank" rel="noopener">Rigaste San Zeno 25, a Verona</a>. Può telefonare o scrivere tramite il modulo di contatto.</p>
-   <div class="btns"><a class="btn" href="tel:+390459690450">Chiama lo 045 9690450</a><a class="btn ghost" href="#/home/contatti">Scrivi allo studio</a></div>
+   <div class="btns"><a class="btn" href="#/home/contatti" data-appt data-area="Mediazione familiare">Richiedi un appuntamento</a><a class="btn ghost" href="tel:+390459690450" aria-label="Chiama lo studio al numero 045 9690450">Chiama 045 9690450</a></div>
   </div>
   <p class="note">Le informazioni di questa pagina hanno carattere generale, sono aggiornate alla data di pubblicazione e non sostituiscono una consulenza sul caso specifico.</p>
 </main>
@@ -432,7 +462,7 @@ html{scroll-behavior:auto}</style></head>
   <div class="cta">
    <h2>Fissare un primo colloquio</h2>
    <p>Lo studio riceve su appuntamento in <a href="https://www.google.com/maps/search/?api=1&amp;query=Rigaste+San+Zeno+25+37123+Verona" target="_blank" rel="noopener">Rigaste San Zeno 25, a Verona</a>. Può telefonare o scrivere tramite il modulo di contatto.</p>
-   <div class="btns"><a class="btn" href="tel:+390459690450">Chiama lo 045 9690450</a><a class="btn ghost" href="#/home/contatti">Scrivi allo studio</a></div>
+   <div class="btns"><a class="btn" href="#/home/contatti" data-appt data-area="Amministrazione di sostegno">Richiedi un appuntamento</a><a class="btn ghost" href="tel:+390459690450" aria-label="Chiama lo studio al numero 045 9690450">Chiama 045 9690450</a></div>
   </div>
   <p class="note">Le informazioni di questa pagina hanno carattere generale, sono aggiornate alla data di pubblicazione e non sostituiscono una consulenza sul caso specifico.</p>
 </main>
@@ -447,7 +477,7 @@ html{scroll-behavior:auto}</style></head>
 
 <h2>2. Quali dati raccogliamo</h2>
 <ul>
-<li><strong>Dati forniti volontariamente</strong> tramite il modulo di contatto, email o telefono: nome e cognome, recapiti, contenuto del messaggio. Si invita a <strong>non inserire nel modulo dati particolari</strong> (salute, orientamento sessuale, dati giudiziari o relativi ai minori) né documenti: tali informazioni potranno essere scambiate in sede di colloquio o con canali adeguati.</li>
+<li><strong>Dati forniti volontariamente</strong> tramite il modulo di contatto o di richiesta appuntamento, email o telefono: nome e cognome, recapiti, argomento, preferenze di giorno e orario, contenuto del messaggio. Si invita a <strong>non inserire nel modulo dati particolari</strong> (salute, orientamento sessuale, dati giudiziari o relativi ai minori) né documenti: tali informazioni potranno essere scambiate in sede di colloquio o con canali adeguati.</li>
 <li><strong>Dati di navigazione</strong>: il sito non utilizza cookie di profilazione né strumenti di analisi. Il server di hosting può registrare automaticamente dati tecnici (indirizzo IP, data e ora, pagina richiesta) per sicurezza e funzionamento.</li>
 </ul>
 
@@ -605,6 +635,58 @@ window.addEventListener('hashchange',show);show();})();
     window.addEventListener('hashchange',function(){setTimeout(check,50)});
     window.addEventListener('beforeprint',function(){els.forEach(function(el){el.classList.add('in')})});
   }
+})();
+
+/* Modulo "Richiedi un appuntamento" (finestra a comparsa) */
+(function(){
+  var triggers=document.querySelectorAll('[data-appt]');
+  if(!triggers.length||!window.HTMLDialogElement)return; // senza supporto resta il link ai contatti
+  var css=document.querySelector('link[rel="stylesheet"][href$="style.css"]');
+  var action=css?css.href.replace(/style\.css(\?.*)?$/,'contact.php'):'contact.php';
+  var privacy=action.replace(/contact\.php$/,'privacy.html');
+  var d=document.createElement('dialog');d.className='appt';d.setAttribute('aria-labelledby','appt-title');
+  d.innerHTML=
+  '<form method="post" action="'+action+'" class="appt-f">'+
+  '<button type="button" class="appt-x" aria-label="Chiudi">×</button>'+
+  '<h2 id="appt-title">Richiedi un appuntamento</h2>'+
+  '<p class="appt-intro">Compili i campi: lo studio la ricontatterà per concordare giorno e ora del colloquio.</p>'+
+  '<input type="hidden" name="tipo" value="appuntamento"><input type="hidden" name="t">'+
+  '<div aria-hidden="true" style="position:absolute;left:-9999px"><label>Non compilare<input name="sito_web" tabindex="-1" autocomplete="off"></label></div>'+
+  '<label>Nome e cognome *<input name="nome" required maxlength="100" autocomplete="name"></label>'+
+  '<div class="appt-2"><label>Telefono *<input name="telefono" type="tel" required maxlength="40" autocomplete="tel"></label>'+
+  '<label>Email *<input name="email" type="email" required maxlength="150" autocomplete="email"></label></div>'+
+  '<label>Argomento<select name="area"><option>Separazione o divorzio</option><option>Affidamento e mantenimento dei figli</option><option>Mediazione familiare</option><option>Amministrazione di sostegno</option><option>Convivenze e unioni civili</option><option>Altro</option></select></label>'+
+  '<fieldset><legend>Giorni preferiti</legend><div class="appt-days">'+
+  ['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì'].map(function(g){return '<label class="pill"><input type="checkbox" name="giorni[]" value="'+g+'"><span>'+g+'</span></label>'}).join('')+
+  '</div></fieldset>'+
+  '<fieldset><legend>Fascia oraria</legend><div class="appt-days">'+
+  ['Indifferente','Mattina','Pomeriggio'].map(function(g,i){return '<label class="pill"><input type="radio" name="fascia" value="'+g+'"'+(i?'':' checked')+'><span>'+g+'</span></label>'}).join('')+
+  '</div></fieldset>'+
+  '<label>Breve nota (facoltativa)<textarea name="messaggio" maxlength="2000" placeholder="Non inserisca dati sensibili"></textarea></label>'+
+  '<label class="chk"><input type="checkbox" name="privacy" value="1" required><span>Ho letto l\'<a href="#/privacy">informativa privacy</a> e acconsento al trattamento dei dati per essere ricontattato/a.</span></label>'+
+  '<button class="btn" type="submit">Invia la richiesta</button>'+
+  '<p class="appt-esito" role="status" aria-live="polite"></p>'+
+  '<p class="appt-alt">Preferisce telefonare? <a href="tel:+390459690450">045 9690450</a></p>'+
+  '</form>';
+  document.body.appendChild(d);
+  var f=d.querySelector('form'),e=d.querySelector('.appt-esito'),last;
+  function open(ev){ev.preventDefault();last=this;f.t.value=Math.floor(Date.now()/1000);e.textContent='';
+    var m=document.getElementById('menu');if(m&&m.classList.contains('open')){var mb=document.querySelector('.menu-btn');if(mb)mb.click()}
+    var a=this.getAttribute('data-area');if(a)f.area.value=a;
+    d.showModal();document.documentElement.classList.add('noscroll');setTimeout(function(){f.nome.focus()},50)}
+  for(var i=0;i<triggers.length;i++)triggers[i].addEventListener('click',open);
+  function close(){d.close()}
+  d.addEventListener('close',function(){document.documentElement.classList.remove('noscroll');if(last)last.focus()});
+  d.querySelector('.appt-x').addEventListener('click',close);
+  window.addEventListener('hashchange',function(){if(d.open)close()});
+  d.addEventListener('click',function(ev){if(ev.target===d)close()});
+  f.addEventListener('submit',function(ev){
+    ev.preventDefault();var b=f.querySelector('button[type=submit]');b.disabled=true;e.textContent='Invio in corso…';
+    fetch(action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}})
+    .then(function(r){if((r.headers.get('content-type')||'').indexOf('json')<0)throw 0;return r.json()})
+    .then(function(x){e.textContent=x.message;if(x.ok){f.reset()}b.disabled=false})
+    .catch(function(){e.textContent='Invio non riuscito. Chiami lo studio al 045 9690450.';b.disabled=false});
+  });
 })();
 </script>
 </body></html>
