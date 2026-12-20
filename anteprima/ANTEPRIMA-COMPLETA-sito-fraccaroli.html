@@ -189,6 +189,7 @@ dialog.appt[open]{animation:apptIn .28s ease}
 .appt-x{position:absolute;top:14px;right:16px;width:40px;height:40px;border:0;background:transparent;font-size:30px;line-height:1;color:var(--navy);cursor:pointer}
 @media(max-width:560px){.appt-f{padding:26px 20px 20px}.appt-2{grid-template-columns:1fr}.appt-f h2{font-size:24px}}
 @media(prefers-reduced-motion:reduce){dialog.appt[open]{animation:none}}
+.form-intro{font-family:system-ui,sans-serif;font-size:15px;color:var(--mute);margin-bottom:4px}
 
 html{scroll-behavior:auto}</style></head>
 <body>
@@ -199,7 +200,7 @@ html{scroll-behavior:auto}</style></head>
   <a class="tel-m" href="tel:+390459690450" aria-label="Chiama lo studio: 045 9690450">Chiama</a>
   <button class="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Apri il menu"><span></span><span></span><span></span></button>
   <nav id="menu" class="menu" aria-label="Menu principale">
-   <a href="#/home/studio">Lo studio</a>
+   <a href="#/home/studio">L'avvocato</a>
    <div class="dd">
     <button class="dd-btn" aria-expanded="false" aria-controls="dd-aree">Aree di attività <span class="chev" aria-hidden="true"></span></button>
     <div class="dd-panel" id="dd-aree">
@@ -255,15 +256,17 @@ html{scroll-behavior:auto}</style></head>
 <p><b>Telefono</b><a href="tel:+390459690450">045 9690450</a></p>
 <p><b>Email</b><a href="mailto:avv.barbarafraccaroli@gmail.com">avv.barbarafraccaroli@gmail.com</a></p>
 <p><b>Ricevimento</b>Su appuntamento</p>
+<p><a class="btn" href="#/home/cf" data-appt style="border-bottom:0;color:#fff">Richiedi un appuntamento</a></p>
 </div>
 <form id="cf" action="contact.php" method="post">
+    <p class="form-intro">Per altre richieste può scrivere un messaggio allo studio.</p>
     <label class="sr" for="f-nome">Nome e cognome</label><input id="f-nome" name="nome" placeholder="Nome e cognome" required maxlength="100" autocomplete="name">
     <label class="sr" for="f-tel">Telefono</label><input id="f-tel" name="telefono" type="tel" placeholder="Telefono" maxlength="40" autocomplete="tel">
     <label class="sr" for="f-email">Email</label><input id="f-email" name="email" type="email" placeholder="Email" required maxlength="150" autocomplete="email">
     <label class="sr" for="f-msg">Messaggio</label><textarea id="f-msg" name="messaggio" placeholder="Descriva brevemente la sua richiesta (non inserisca dati sensibili)" required maxlength="4000"></textarea>
     <div aria-hidden="true" style="position:absolute;left:-9999px"><label>Non compilare<input name="sito_web" tabindex="-1" autocomplete="off"></label></div>
     <input type="hidden" name="t" id="t">
-    <label class="chk"><input type="checkbox" name="privacy" value="1" required><span>Ho letto l'<a href="#/privacy">informativa privacy</a> e acconsento al trattamento dei dati per essere ricontattato/a.</span></label>
+    <label class="chk"><input type="checkbox" name="privacy" value="1" required><span>Ho letto l'<a href="#/privacy">informativa privacy</a>.</span></label>
     <button class="btn" type="submit">Invia richiesta</button>
     <p id="esito" role="status" aria-live="polite" style="font-size:15px;min-height:22px"></p>
    </form>
@@ -311,15 +314,14 @@ html{scroll-behavior:auto}</style></head>
 
   <div class="cta">
    <h2>Fissare un primo colloquio</h2>
-   <p>Lo studio riceve su appuntamento in <a href="https://www.google.com/maps/search/?api=1&amp;query=Rigaste+San+Zeno+25+37123+Verona" target="_blank" rel="noopener">Rigaste San Zeno 25, a Verona</a>. Può telefonare o scrivere tramite il modulo di contatto.</p>
+   <p>Lo studio riceve su appuntamento in <a href="https://www.google.com/maps/search/?api=1&amp;query=Rigaste+San+Zeno+25+37123+Verona" target="_blank" rel="noopener">Rigaste San Zeno 25, a Verona</a>. Può chiamare lo studio o inviare una richiesta di appuntamento: sarà ricontattato per fissare il colloquio.</p>
    <div class="btns"><a class="btn" href="#/home/contatti" data-appt data-area="Separazione o divorzio">Richiedi un appuntamento</a><a class="btn ghost" href="tel:+390459690450" aria-label="Chiama lo studio al numero 045 9690450">Chiama 045 9690450</a></div>
   </div>
-  <p class="note">Le informazioni di questa pagina hanno carattere generale, sono aggiornate alla data di pubblicazione e non sostituiscono una consulenza sul caso specifico.</p>
 </main>
 </div>
 <div class="page" data-page="affidamento-figli" data-title="Avvocato affidamento figli a Verona | Avv. Fraccaroli" hidden>
 <main class="wrap doc">
-  <nav class="crumbs" aria-label="Percorso"><a href="#/home">Home</a> › Affidamento dei figli</nav>
+  <nav class="crumbs" aria-label="Percorso"><a href="#/home">Home</a> › Affidamento e mantenimento dei figli</nav>
   <h1 style="font-size:clamp(32px,5vw,46px);margin-bottom:20px">Affidamento e mantenimento dei figli a Verona</h1>
   <p class="lead">Quando una coppia si separa, la priorità sono i figli. L'Avv. Barbara Fraccaroli assiste a Verona genitori sposati e non sposati nelle questioni di affidamento, collocamento, frequentazione e mantenimento, mettendo al centro l'interesse del minore.</p>
 
@@ -344,27 +346,25 @@ html{scroll-behavior:auto}</style></head>
   <p>Gli accordi o i provvedimenti su affidamento e mantenimento possono essere modificati quando cambiano le circostanze: un trasferimento, un cambio di lavoro, nuove esigenze del figlio. La modifica può essere concordata tra i genitori o richiesta al Tribunale.</p>
 
   <h2>Come lavora lo studio</h2>
-  <p>L'Avv. Barbara Fraccaroli affianca alla preparazione giuridica una formazione nella <a href="#/mediazione-familiare">mediazione familiare</a> e nel diritto minorile. Lo studio aiuta i genitori a costruire, quando possibile, un piano condiviso per i figli e li assiste davanti al Tribunale quando l'accordo non si raggiunge, mettendo al centro l'interesse del minore. Assiste anche i genitori non sposati.</p>
+  <p>L'Avv. Barbara Fraccaroli affianca alla preparazione giuridica una formazione nella <a href="#/mediazione-familiare">mediazione familiare</a> e nel diritto minorile. Lo studio aiuta i genitori a costruire, quando possibile, un piano condiviso per i figli e li assiste davanti al Tribunale quando l'accordo non si raggiunge.</p>
 
   <h2>Domande frequenti</h2>
   <details><summary>I figli possono scegliere con quale genitore vivere?</summary><p>Il figlio viene ascoltato e la sua opinione è tenuta in considerazione, ma la decisione spetta ai genitori d'accordo o al giudice, che valuta il suo interesse complessivo.</p></details>
   <details><summary>Il genitore con cui vive il figlio può trasferirsi in un'altra città?</summary><p>La residenza abituale del figlio è una decisione di maggiore interesse: serve l'accordo dell'altro genitore oppure l'intervento del giudice. Un trasferimento unilaterale può avere conseguenze sull'affidamento.</p></details>
   <details><summary>Cosa succede se l'altro genitore non paga il mantenimento?</summary><p>Esistono strumenti per recuperare le somme dovute, ad esempio il pignoramento o il pagamento diretto da parte del datore di lavoro. Il mancato pagamento può avere anche rilievo penale.</p></details>
-  <details><summary>I genitori non sposati hanno gli stessi diritti?</summary><p>Sì. Per i figli valgono le stesse regole su affidamento, frequentazione e mantenimento, sia che i genitori siano sposati sia che fossero conviventi.</p></details>
 
   <div class="cta">
    <h2>Fissare un primo colloquio</h2>
-   <p>Lo studio riceve su appuntamento in <a href="https://www.google.com/maps/search/?api=1&amp;query=Rigaste+San+Zeno+25+37123+Verona" target="_blank" rel="noopener">Rigaste San Zeno 25, a Verona</a>. Può telefonare o scrivere tramite il modulo di contatto.</p>
+   <p>Lo studio riceve su appuntamento in <a href="https://www.google.com/maps/search/?api=1&amp;query=Rigaste+San+Zeno+25+37123+Verona" target="_blank" rel="noopener">Rigaste San Zeno 25, a Verona</a>. Può chiamare lo studio o inviare una richiesta di appuntamento: sarà ricontattato per fissare il colloquio.</p>
    <div class="btns"><a class="btn" href="#/home/contatti" data-appt data-area="Affidamento e mantenimento dei figli">Richiedi un appuntamento</a><a class="btn ghost" href="tel:+390459690450" aria-label="Chiama lo studio al numero 045 9690450">Chiama 045 9690450</a></div>
   </div>
-  <p class="note">Le informazioni di questa pagina hanno carattere generale, sono aggiornate alla data di pubblicazione e non sostituiscono una consulenza sul caso specifico.</p>
 </main>
 </div>
 <div class="page" data-page="mediazione-familiare" data-title="Mediazione familiare a Verona | Avv. Barbara Fraccaroli" hidden>
 <main class="wrap doc">
   <nav class="crumbs" aria-label="Percorso"><a href="#/home">Home</a> › Mediazione familiare</nav>
   <h1 style="font-size:clamp(32px,5vw,46px);margin-bottom:20px">Mediazione familiare a Verona</h1>
-  <p class="lead">Separarsi senza trasformare la separazione in una guerra è possibile. La mediazione familiare aiuta i genitori a ritrovare un dialogo e a costruire accordi condivisi sui figli. Ecco come funziona e come si collega all'assistenza legale.</p>
+  <p class="lead">Una separazione non deve necessariamente trasformarsi in un conflitto. La mediazione familiare aiuta i genitori a ritrovare un dialogo e a costruire accordi condivisi sui figli. Di seguito come funziona e come si collega all'assistenza legale.</p>
 
   <h2>Che cos'è la mediazione familiare</h2>
   <p>La mediazione familiare è un percorso <strong>volontario e riservato</strong> in cui i genitori, o i coniugi, che si stanno separando incontrano un <strong>mediatore familiare</strong>: un professionista terzo e imparziale, formato per aiutarli a comunicare e a cercare insieme soluzioni sulle questioni che li riguardano, a partire dai figli.</p>
@@ -382,7 +382,7 @@ html{scroll-behavior:auto}</style></head>
   <p>Il percorso prevede in genere alcuni incontri, con cadenza concordata. Si parte da un colloquio informativo in cui il mediatore spiega regole e finalità; se entrambi scelgono di proseguire, si lavora sui temi da affrontare. Quanto emerge negli incontri resta riservato. Il percorso può interrompersi in qualsiasi momento, per scelta di una delle parti o del mediatore.</p>
 
   <h2>Mediazione familiare e procedimento in Tribunale</h2>
-  <p>Con la riforma del processo di famiglia, le parti ricevono informazioni sulla possibilità di ricorrere alla mediazione familiare e il giudice può invitarle a rivolgersi a un mediatore, se lo ritiene utile. La mediazione resta comunque una <strong>scelta volontaria</strong> e non sostituisce il procedimento: quando si raggiunge un'intesa, gli accordi vengono poi formalizzati con l'assistenza degli avvocati, ad esempio in una separazione consensuale o in una negoziazione assistita.</p>
+  <p>Con la riforma del processo di famiglia, le parti ricevono informazioni sulla possibilità di ricorrere alla mediazione familiare e il giudice può invitarle a rivolgersi a un mediatore, se lo ritiene utile. La mediazione resta comunque una <strong>scelta volontaria</strong> e non sostituisce il procedimento.</p>
   <p>La mediazione <strong>non è adatta</strong> quando ci sono situazioni di violenza o abuso: in questi casi la legge esclude che il giudice inviti le parti a un percorso di mediazione.</p>
 
   <h2>Il ruolo dell'avvocato</h2>
@@ -391,23 +391,21 @@ html{scroll-behavior:auto}</style></head>
 
   <h2>Domande frequenti</h2>
   <details><summary>La mediazione familiare è obbligatoria?</summary><p>No. È un percorso volontario: il giudice può informare le parti o invitarle a rivolgersi a un mediatore, ma la scelta di intraprenderlo e di proseguirlo resta alle parti.</p></details>
-  <details><summary>Il mediatore familiare può sostituire l'avvocato?</summary><p>No. Il mediatore aiuta le parti a trovare un'intesa ma non le rappresenta e non redige atti con valore legale. Per formalizzare gli accordi e tutelare i propri diritti serve l'assistenza di un avvocato.</p></details>
   <details><summary>Quello che si dice in mediazione può essere usato in Tribunale?</summary><p>Il percorso di mediazione è riservato. Prima di iniziare, il mediatore illustra le regole sulla riservatezza degli incontri.</p></details>
   <details><summary>Ha senso la mediazione se il rapporto è molto conflittuale?</summary><p>Spesso sì, proprio perché aiuta a ricostruire un dialogo sui figli. Non è invece indicata in presenza di violenza o abuso. Al primo colloquio si valuta insieme se è la strada giusta.</p></details>
 
   <div class="cta">
    <h2>Fissare un primo colloquio</h2>
-   <p>Lo studio riceve su appuntamento in <a href="https://www.google.com/maps/search/?api=1&amp;query=Rigaste+San+Zeno+25+37123+Verona" target="_blank" rel="noopener">Rigaste San Zeno 25, a Verona</a>. Può telefonare o scrivere tramite il modulo di contatto.</p>
+   <p>Lo studio riceve su appuntamento in <a href="https://www.google.com/maps/search/?api=1&amp;query=Rigaste+San+Zeno+25+37123+Verona" target="_blank" rel="noopener">Rigaste San Zeno 25, a Verona</a>. Può chiamare lo studio o inviare una richiesta di appuntamento: sarà ricontattato per fissare il colloquio.</p>
    <div class="btns"><a class="btn" href="#/home/contatti" data-appt data-area="Mediazione familiare">Richiedi un appuntamento</a><a class="btn ghost" href="tel:+390459690450" aria-label="Chiama lo studio al numero 045 9690450">Chiama 045 9690450</a></div>
   </div>
-  <p class="note">Le informazioni di questa pagina hanno carattere generale, sono aggiornate alla data di pubblicazione e non sostituiscono una consulenza sul caso specifico.</p>
 </main>
 </div>
 <div class="page" data-page="amministrazione-di-sostegno" data-title="Amministrazione di sostegno a Verona | Avv. Fraccaroli" hidden>
 <main class="wrap doc">
   <nav class="crumbs" aria-label="Percorso"><a href="#/home">Home</a> › Amministrazione di sostegno</nav>
   <h1 style="font-size:clamp(32px,5vw,46px);margin-bottom:20px">Amministrazione di sostegno a Verona</h1>
-  <p class="lead">Quando una persona cara non riesce più a gestire da sola i propri interessi, per malattia, età o disabilità, l'amministrazione di sostegno permette di aiutarla senza toglierle l'autonomia. L'Avv. Barbara Fraccaroli assiste le famiglie di Verona e provincia in tutte le fasi.</p>
+  <p class="lead">Quando una persona cara non riesce più a gestire da sola i propri interessi, per malattia, età o disabilità, l'amministrazione di sostegno permette di aiutarla senza toglierle l'autonomia. L'Avv. Barbara Fraccaroli assiste le famiglie di Verona e provincia, dalla richiesta al Giudice Tutelare alla gestione successiva.</p>
 
   <h2>Che cos'è l'amministrazione di sostegno</h2>
   <p>L'amministrazione di sostegno (L. 6/2004, artt. 404 e seguenti del codice civile) tutela la persona che, per un'infermità o una menomazione fisica o psichica, si trova nell'impossibilità, anche parziale o temporanea, di provvedere ai propri interessi. È il caso, ad esempio, di un genitore anziano con una malattia neurodegenerativa, di una persona con disabilità o di chi attraversa un periodo di grave difficoltà psichica.</p>
@@ -457,14 +455,12 @@ html{scroll-behavior:auto}</style></head>
   <details><summary>La persona perde la capacità di decidere?</summary><p>No. Il beneficiario conserva la capacità di agire per tutti gli atti che il decreto non attribuisce all'amministratore. L'obiettivo è sostenere la persona, limitandone il meno possibile l'autonomia.</p></details>
   <details><summary>Quanto tempo ci vuole?</summary><p>La legge prevede che il giudice decida entro sessanta giorni dalla richiesta; nei casi urgenti può nominare subito un amministratore provvisorio. I tempi effettivi dipendono dal Tribunale e dalla situazione.</p></details>
   <details><summary>L'amministratore di sostegno viene pagato?</summary><p>L'incarico è di regola gratuito. Il giudice può riconoscere all'amministratore un'equa indennità, tenendo conto dell'entità del patrimonio e delle difficoltà dell'incarico.</p></details>
-  <details><summary>Posso scegliere io chi sarà il mio amministratore di sostegno?</summary><p>Sì. Con un atto pubblico o una scrittura privata autenticata è possibile designare in anticipo la persona di fiducia, in previsione di una futura incapacità. Il giudice ne tiene conto, salvo gravi motivi.</p></details>
 
   <div class="cta">
    <h2>Fissare un primo colloquio</h2>
-   <p>Lo studio riceve su appuntamento in <a href="https://www.google.com/maps/search/?api=1&amp;query=Rigaste+San+Zeno+25+37123+Verona" target="_blank" rel="noopener">Rigaste San Zeno 25, a Verona</a>. Può telefonare o scrivere tramite il modulo di contatto.</p>
+   <p>Lo studio riceve su appuntamento in <a href="https://www.google.com/maps/search/?api=1&amp;query=Rigaste+San+Zeno+25+37123+Verona" target="_blank" rel="noopener">Rigaste San Zeno 25, a Verona</a>. Può chiamare lo studio o inviare una richiesta di appuntamento: sarà ricontattato per fissare il colloquio.</p>
    <div class="btns"><a class="btn" href="#/home/contatti" data-appt data-area="Amministrazione di sostegno">Richiedi un appuntamento</a><a class="btn ghost" href="tel:+390459690450" aria-label="Chiama lo studio al numero 045 9690450">Chiama 045 9690450</a></div>
   </div>
-  <p class="note">Le informazioni di questa pagina hanno carattere generale, sono aggiornate alla data di pubblicazione e non sostituiscono una consulenza sul caso specifico.</p>
 </main>
 </div>
 <div class="page" data-page="privacy" data-title="Informativa privacy – Avv. Barbara Fraccaroli" hidden>
@@ -475,7 +471,7 @@ html{scroll-behavior:auto}</style></head>
 <h2>1. Titolare del trattamento</h2>
 <p>Titolare del trattamento è l'Avv. Barbara Fraccaroli, con studio in Rigaste San Zeno, 25 – 37123 Verona (VR), P. IVA 03226640237, tel. <a href="tel:+390459690450">045 9690450</a>, email <a href="mailto:avv.barbarafraccaroli@gmail.com">avv.barbarafraccaroli@gmail.com</a>, PEC <a href="mailto:avvbarbarafraccaroli@ordineavvocativrpec.it">avvbarbarafraccaroli@ordineavvocativrpec.it</a>. Non è stato nominato un Responsabile della protezione dei dati (DPO), non ricorrendone i presupposti di legge.</p>
 
-<h2>2. Quali dati raccogliamo</h2>
+<h2>2. Dati trattati</h2>
 <ul>
 <li><strong>Dati forniti volontariamente</strong> tramite il modulo di contatto o di richiesta appuntamento, email o telefono: nome e cognome, recapiti, argomento, preferenze di giorno e orario, contenuto del messaggio. Si invita a <strong>non inserire nel modulo dati particolari</strong> (salute, orientamento sessuale, dati giudiziari o relativi ai minori) né documenti: tali informazioni potranno essere scambiate in sede di colloquio o con canali adeguati.</li>
 <li><strong>Dati di navigazione</strong>: il sito non utilizza cookie di profilazione né strumenti di analisi. Il server di hosting può registrare automaticamente dati tecnici (indirizzo IP, data e ora, pagina richiesta) per sicurezza e funzionamento.</li>
@@ -507,13 +503,12 @@ html{scroll-behavior:auto}</style></head>
 <li>Documentazione fiscale e contabile: 10 anni.</li>
 </ul>
 
-<h2>8. I tuoi diritti</h2>
-<p>Puoi chiedere al titolare l'accesso ai dati, la rettifica, la cancellazione, la limitazione, la portabilità, e opporti al trattamento (artt. 15-22 GDPR), scrivendo a <a href="mailto:avv.barbarafraccaroli@gmail.com">avv.barbarafraccaroli@gmail.com</a>. Puoi revocare in ogni momento un eventuale consenso, senza pregiudicare la liceità del trattamento precedente. Hai inoltre diritto di proporre reclamo al Garante per la protezione dei dati personali (<a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">www.garanteprivacy.it</a>).</p>
+<h2>8. Diritti dell'interessato</h2>
+<p>L'interessato può chiedere al titolare l'accesso ai dati, la rettifica, la cancellazione, la limitazione, la portabilità, e opporsi al trattamento (artt. 15-22 GDPR), scrivendo a <a href="mailto:avv.barbarafraccaroli@gmail.com">avv.barbarafraccaroli@gmail.com</a>. Può revocare in ogni momento un eventuale consenso, senza pregiudicare la liceità del trattamento precedente. Ha inoltre diritto di proporre reclamo al Garante per la protezione dei dati personali (<a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">www.garanteprivacy.it</a>).</p>
 <p>Alcuni diritti possono essere limitati dove il trattamento sia necessario per obblighi di legge o per l'esercizio e la difesa di diritti in giudizio, e dal segreto professionale.</p>
 
 <h2>9. Aggiornamenti</h2>
 <p>La presente informativa può essere aggiornata; la versione in vigore è sempre quella pubblicata su questa pagina.</p>
-<p style="margin-top:40px"><a href="#/home">← Torna al sito</a></p>
 </main>
 </div>
 
@@ -540,7 +535,7 @@ html{scroll-behavior:auto}</style></head>
  </div>
  <div class="wrap fbottom">
   <p>© <span id="y">2026</span> Avv. Barbara Fraccaroli · <a href="#/privacy">Informativa privacy</a> · Nessun cookie di profilazione o tracciamento</p>
-  <p>Le informazioni del sito hanno carattere informativo e non costituiscono consulenza legale.</p>
+  <p>Le informazioni del sito hanno carattere generale e non sostituiscono una consulenza sul caso specifico.</p>
  </div>
 </footer>
 <script>
@@ -557,13 +552,13 @@ window.addEventListener('hashchange',show);show();})();
  var f=document.getElementById('cf'),e=document.getElementById('esito');
  document.getElementById('t').value=Math.floor(Date.now()/1000);
  var q=new URLSearchParams(location.search).get('invio');
- if(q==='ok')e.textContent='Grazie, la tua richiesta è stata inviata.';
- if(q==='errore')e.textContent='Invio non riuscito. Chiama lo studio al 045 9690450.';
+ if(q==='ok')e.textContent='Grazie, la richiesta è stata inviata.';
+ if(q==='errore')e.textContent='Invio non riuscito. Chiami lo studio al 045 9690450.';
  f.addEventListener('submit',function(ev){
   ev.preventDefault();var b=f.querySelector('button');b.disabled=true;e.textContent='Invio in corso…';
   fetch(f.action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}})
   .then(function(r){if(!r.headers.get('content-type')||r.headers.get('content-type').indexOf('json')<0)throw 0;return r.json()}).then(function(d){e.textContent=d.message;if(d.ok)f.reset();b.disabled=false})
-  .catch(function(){e.textContent='Invio non riuscito. Chiama lo studio al 045 9690450.';b.disabled=false});
+  .catch(function(){e.textContent='Invio non riuscito. Chiami lo studio al 045 9690450.';b.disabled=false});
  });
 })();
 </script>
@@ -663,7 +658,7 @@ window.addEventListener('hashchange',show);show();})();
   ['Indifferente','Mattina','Pomeriggio'].map(function(g,i){return '<label class="pill"><input type="radio" name="fascia" value="'+g+'"'+(i?'':' checked')+'><span>'+g+'</span></label>'}).join('')+
   '</div></fieldset>'+
   '<label>Breve nota (facoltativa)<textarea name="messaggio" maxlength="2000" placeholder="Non inserisca dati sensibili"></textarea></label>'+
-  '<label class="chk"><input type="checkbox" name="privacy" value="1" required><span>Ho letto l\'<a href="#/privacy">informativa privacy</a> e acconsento al trattamento dei dati per essere ricontattato/a.</span></label>'+
+  '<label class="chk"><input type="checkbox" name="privacy" value="1" required><span>Ho letto l\'<a href="#/privacy">informativa privacy</a>.</span></label>'+
   '<button class="btn" type="submit">Invia la richiesta</button>'+
   '<p class="appt-esito" role="status" aria-live="polite"></p>'+
   '<p class="appt-alt">Preferisce telefonare? <a href="tel:+390459690450">045 9690450</a></p>'+

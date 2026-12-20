@@ -94,7 +94,7 @@
   ['Indifferente','Mattina','Pomeriggio'].map(function(g,i){return '<label class="pill"><input type="radio" name="fascia" value="'+g+'"'+(i?'':' checked')+'><span>'+g+'</span></label>'}).join('')+
   '</div></fieldset>'+
   '<label>Breve nota (facoltativa)<textarea name="messaggio" maxlength="2000" placeholder="Non inserisca dati sensibili"></textarea></label>'+
-  '<label class="chk"><input type="checkbox" name="privacy" value="1" required><span>Ho letto l\'<a href="'+privacy+'" target="_blank">informativa privacy</a> e acconsento al trattamento dei dati per essere ricontattato/a.</span></label>'+
+  '<label class="chk"><input type="checkbox" name="privacy" value="1" required><span>Ho letto l\'<a href="'+privacy+'" target="_blank">informativa privacy</a>.</span></label>'+
   '<button class="btn" type="submit">Invia la richiesta</button>'+
   '<p class="appt-esito" role="status" aria-live="polite"></p>'+
   '<p class="appt-alt">Preferisce telefonare? <a href="tel:+390459690450">045 9690450</a></p>'+

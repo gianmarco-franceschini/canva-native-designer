@@ -185,3 +185,4 @@ dialog.appt[open]{animation:apptIn .28s ease}
 .appt-x{position:absolute;top:14px;right:16px;width:40px;height:40px;border:0;background:transparent;font-size:30px;line-height:1;color:var(--navy);cursor:pointer}
 @media(max-width:560px){.appt-f{padding:26px 20px 20px}.appt-2{grid-template-columns:1fr}.appt-f h2{font-size:24px}}
 @media(prefers-reduced-motion:reduce){dialog.appt[open]{animation:none}}
+.form-intro{font-family:system-ui,sans-serif;font-size:15px;color:var(--mute);margin-bottom:4px}

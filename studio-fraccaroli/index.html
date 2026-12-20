@@ -32,7 +32,7 @@
   <a class="tel-m" href="tel:+390459690450" aria-label="Chiama lo studio: 045 9690450">Chiama</a>
   <button class="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Apri il menu"><span></span><span></span><span></span></button>
   <nav id="menu" class="menu" aria-label="Menu principale">
-   <a href="#studio">Lo studio</a>
+   <a href="#studio">L'avvocato</a>
    <div class="dd">
     <button class="dd-btn" aria-expanded="false" aria-controls="dd-aree">Aree di attività <span class="chev" aria-hidden="true"></span></button>
     <div class="dd-panel" id="dd-aree">
@@ -88,15 +88,17 @@
 <p><b>Telefono</b><a href="tel:+390459690450">045 9690450</a></p>
 <p><b>Email</b><a href="mailto:avv.barbarafraccaroli@gmail.com">avv.barbarafraccaroli@gmail.com</a></p>
 <p><b>Ricevimento</b>Su appuntamento</p>
+<p><a class="btn" href="#cf" data-appt style="border-bottom:0;color:#fff">Richiedi un appuntamento</a></p>
 </div>
 <form id="cf" action="contact.php" method="post">
+    <p class="form-intro">Per altre richieste può scrivere un messaggio allo studio.</p>
     <label class="sr" for="f-nome">Nome e cognome</label><input id="f-nome" name="nome" placeholder="Nome e cognome" required maxlength="100" autocomplete="name">
     <label class="sr" for="f-tel">Telefono</label><input id="f-tel" name="telefono" type="tel" placeholder="Telefono" maxlength="40" autocomplete="tel">
     <label class="sr" for="f-email">Email</label><input id="f-email" name="email" type="email" placeholder="Email" required maxlength="150" autocomplete="email">
     <label class="sr" for="f-msg">Messaggio</label><textarea id="f-msg" name="messaggio" placeholder="Descriva brevemente la sua richiesta (non inserisca dati sensibili)" required maxlength="4000"></textarea>
     <div aria-hidden="true" style="position:absolute;left:-9999px"><label>Non compilare<input name="sito_web" tabindex="-1" autocomplete="off"></label></div>
     <input type="hidden" name="t" id="t">
-    <label class="chk"><input type="checkbox" name="privacy" value="1" required><span>Ho letto l'<a href="privacy.html">informativa privacy</a> e acconsento al trattamento dei dati per essere ricontattato/a.</span></label>
+    <label class="chk"><input type="checkbox" name="privacy" value="1" required><span>Ho letto l'<a href="privacy.html">informativa privacy</a>.</span></label>
     <button class="btn" type="submit">Invia richiesta</button>
     <p id="esito" role="status" aria-live="polite" style="font-size:15px;min-height:22px"></p>
    </form>
@@ -127,7 +129,7 @@
  </div>
  <div class="wrap fbottom">
   <p>© <span id="y">2026</span> Avv. Barbara Fraccaroli · <a href="privacy.html">Informativa privacy</a> · Nessun cookie di profilazione o tracciamento</p>
-  <p>Le informazioni del sito hanno carattere informativo e non costituiscono consulenza legale.</p>
+  <p>Le informazioni del sito hanno carattere generale e non sostituiscono una consulenza sul caso specifico.</p>
  </div>
 </footer>
 <script>
@@ -135,13 +137,13 @@
  var f=document.getElementById('cf'),e=document.getElementById('esito');
  document.getElementById('t').value=Math.floor(Date.now()/1000);
  var q=new URLSearchParams(location.search).get('invio');
- if(q==='ok')e.textContent='Grazie, la tua richiesta è stata inviata.';
- if(q==='errore')e.textContent='Invio non riuscito. Chiama lo studio al 045 9690450.';
+ if(q==='ok')e.textContent='Grazie, la richiesta è stata inviata.';
+ if(q==='errore')e.textContent='Invio non riuscito. Chiami lo studio al 045 9690450.';
  f.addEventListener('submit',function(ev){
   ev.preventDefault();var b=f.querySelector('button');b.disabled=true;e.textContent='Invio in corso…';
   fetch(f.action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}})
   .then(function(r){if(!r.headers.get('content-type')||r.headers.get('content-type').indexOf('json')<0)throw 0;return r.json()}).then(function(d){e.textContent=d.message;if(d.ok)f.reset();b.disabled=false})
-  .catch(function(){e.textContent='Invio non riuscito. Chiama lo studio al 045 9690450.';b.disabled=false});
+  .catch(function(){e.textContent='Invio non riuscito. Chiami lo studio al 045 9690450.';b.disabled=false});
  });
 })();
 </script>
