@@ -20,6 +20,7 @@ Tutto il contenuto della cartella `studio-fraccaroli/`:
 | `privacy.html` | l'informativa privacy |
 | `contact.php` | invio del modulo di contatto |
 | `foto-barbara-fraccaroli.jpg` | la foto |
+| `og-image.jpg` | l'immagine che appare quando il sito viene condiviso (WhatsApp, Facebook, LinkedIn) |
 | `favicon.svg` | l'icona nella scheda del browser |
 | `robots.txt`, `sitemap.xml` | indicazioni per Google |
 | `.htaccess` | impostazioni di sicurezza (file "nascosto": vedi nota sotto) |
