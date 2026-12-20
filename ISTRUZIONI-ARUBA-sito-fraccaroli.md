@@ -64,14 +64,15 @@ I moduli (contatto e richiesta di appuntamento) inviano le email da `noreply@avv
 - [ ] Il sito si apre da computer e da telefono, con il lucchetto.
 - [ ] Il menu in alto (**L'avvocato · Aree di attività · Contatti**) porta alle sezioni con uno scorrimento morbido; su telefono il menu si apre con l'icona ☰ e si chiude dopo la scelta.
 - [ ] Dal cellulare, toccando il numero (sezione Contatti, fondo pagina, pulsante **"Chiama 045 9690450"** in fondo alle pagine di approfondimento) parte la chiamata allo studio.
-- [ ] Toccando l'**indirizzo** (sezione Contatti e fondo pagina) si apre Google Maps su Rigaste San Zeno 25; toccando l'**email** si apre il programma di posta.
-- [ ] **Richiesta di appuntamento**: premere "Richiedi un appuntamento" (in alto nella home, nella sezione Contatti e in fondo a ogni pagina di approfondimento). Si apre una finestra breve: obbligatori solo il nome e **un recapito** (telefono oppure email); argomento, giorni, fascia oraria e nota sono nella voce facoltativa "Aggiungi argomento e preferenze". Fare due prove:
+- [ ] Toccando l'**indirizzo** (sezione Contatti, fondo pagina e riquadro finale delle pagine di approfondimento) si apre Google Maps su Rigaste San Zeno 25: l'indirizzo stesso è il collegamento, senza la scritta "Apri in Google Maps"; toccando l'**email** si apre il programma di posta.
+- [ ] **Richiesta di appuntamento**: premere "Richiedi un appuntamento" (in alto nella home e in fondo a ogni pagina di approfondimento; nella sezione Contatti non c'è, per evitare il doppione con il modulo). Si apre una finestra breve: obbligatori solo il nome e **un recapito** (telefono oppure email); argomento, giorni, fascia oraria e nota sono nella voce facoltativa "Aggiungi argomento e preferenze". Fare due prove:
   1. solo nome e telefono;
   2. nome, email e preferenze compilate.
 
   Entrambe devono arrivare su avv.barbarafraccaroli@gmail.com con oggetto *"Richiesta appuntamento – Nome"* (controllare anche *Spam*). Nella seconda, rispondendo all'email la risposta deve andare all'indirizzo inserito.
-- [ ] **Modulo di contatto** (sezione Contatti della home, con i nomi dei campi sopra le caselle): inviare un messaggio di prova e verificare che arrivi con oggetto *"Richiesta dal sito – Nome"*. Rispondendo all'email, la risposta deve andare all'indirizzo inserito nel modulo.
+- [ ] **Modulo di contatto** (sezione Contatti della home, con i nomi dei campi sopra le caselle; serve sia per chiedere un appuntamento sia per informazioni): inviare un messaggio di prova e verificare che arrivi con oggetto *"Richiesta dal sito – Nome"*. Rispondendo all'email, la risposta deve andare all'indirizzo inserito nel modulo.
 - [ ] La pagina "Informativa privacy" si apre dal fondo pagina e da entrambi i moduli.
+- [ ] In ogni pagina di approfondimento, subito dopo l'introduzione, compare il riquadro **"Quando può aiutarla lo studio"**; nella home, accanto alla foto, i tre titoli dell'avvocata con la loro spiegazione.
 - [ ] Scrivendo un indirizzo inesistente (es. `/prova-123`) compare la pagina "pagina non trovata" del sito.
 
 ## 5-bis. Da confermare con l'avvocata prima di pubblicare
