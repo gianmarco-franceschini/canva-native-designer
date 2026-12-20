@@ -133,13 +133,16 @@ footer a{color:#fff}
     <p><b>Email</b><a href="mailto:avv.barbarafraccaroli@gmail.com">avv.barbarafraccaroli@gmail.com</a></p>
     <p><b>Orari</b>Ricevimento su appuntamento</p>
    </div>
-   <form action="mailto:avv.barbarafraccaroli@gmail.com" method="post" enctype="text/plain">
-    <input name="Nome" placeholder="Nome e cognome" required>
-    <input name="Telefono" type="tel" placeholder="Telefono">
-    <input name="Email" type="email" placeholder="Email" required>
-    <textarea name="Messaggio" placeholder="Descriva brevemente la sua richiesta (non inserisca dati sensibili)" required></textarea>
-    <label class="chk"><input type="checkbox" required><span>Ho letto l'<a href="privacy.html">informativa privacy</a> e acconsento al trattamento dei dati per essere ricontattato.</span></label>
+   <form id="cf" action="contact.php" method="post">
+    <input name="nome" placeholder="Nome e cognome" required maxlength="100" autocomplete="name">
+    <input name="telefono" type="tel" placeholder="Telefono" maxlength="40" autocomplete="tel">
+    <input name="email" type="email" placeholder="Email" required maxlength="150" autocomplete="email">
+    <textarea name="messaggio" placeholder="Descriva brevemente la sua richiesta (non inserisca dati sensibili)" required maxlength="4000"></textarea>
+    <input name="sito_web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+    <input type="hidden" name="t" id="t">
+    <label class="chk"><input type="checkbox" name="privacy" value="1" required><span>Ho letto l'<a href="privacy.html">informativa privacy</a> e acconsento al trattamento dei dati per essere ricontattato.</span></label>
     <button class="btn" type="submit">Invia richiesta</button>
+    <p id="esito" role="status" style="font-size:15px;min-height:22px"></p>
    </form>
   </div>
   <iframe class="map" title="Mappa dello studio" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=10.9780%2C45.4300%2C10.9980%2C45.4430&layer=mapnik&marker=45.4367,10.9880"></iframe>
@@ -153,5 +156,20 @@ footer a{color:#fff}
   <p><a href="privacy.html">Informativa privacy</a> · Questo sito non utilizza cookie di profilazione.</p>
   <p>Le informazioni contenute nel sito hanno carattere meramente informativo e non costituiscono consulenza legale.</p>
 </div></footer>
+<script>
+(function(){
+ var f=document.getElementById('cf'),e=document.getElementById('esito');
+ document.getElementById('t').value=Math.floor(Date.now()/1000);
+ var q=new URLSearchParams(location.search).get('invio');
+ if(q==='ok')e.textContent='Grazie, la tua richiesta è stata inviata.';
+ if(q==='errore')e.textContent='Invio non riuscito. Chiama lo studio al 045 9690450.';
+ f.addEventListener('submit',function(ev){
+  ev.preventDefault();var b=f.querySelector('button');b.disabled=true;e.textContent='Invio in corso…';
+  fetch(f.action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}})
+  .then(function(r){return r.json()}).then(function(d){e.textContent=d.message;if(d.ok)f.reset();b.disabled=false})
+  .catch(function(){e.textContent='Invio non riuscito. Chiama lo studio al 045 9690450.';b.disabled=false});
+ });
+})();
+</script>
 </body>
 </html>

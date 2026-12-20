@@ -1,0 +1,52 @@
+<?php
+// Invio del modulo di contatto via email (hosting PHP, es. Aruba).
+// Configurazione: modificare solo queste due righe se necessario.
+$DESTINATARIO = 'avv.barbarafraccaroli@gmail.com';
+$MITTENTE     = 'noreply@avv.barbarafraccaroli.it'; // deve essere una casella/dominio del proprio hosting
+
+header('X-Content-Type-Options: nosniff');
+$wantsJson = isset($_SERVER['HTTP_ACCEPT']) && strpos($_SERVER['HTTP_ACCEPT'], 'application/json') !== false;
+
+function risposta($ok, $msg, $wantsJson) {
+    if ($wantsJson) {
+        header('Content-Type: application/json; charset=utf-8');
+        http_response_code($ok ? 200 : 400);
+        echo json_encode(['ok' => $ok, 'message' => $msg]);
+    } else {
+        header('Location: index.html?invio=' . ($ok ? 'ok' : 'errore') . '#contatti');
+    }
+    exit;
+}
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); exit; }
+
+// Anti-spam: campo trappola (deve restare vuoto) e tempo minimo di compilazione
+if (!empty($_POST['sito_web'])) { risposta(true, 'Richiesta inviata.', $wantsJson); }
+$t = isset($_POST['t']) ? (int)$_POST['t'] : 0;
+if ($t > 0 && (time() - $t) < 3) { risposta(false, 'Riprova tra qualche secondo.', $wantsJson); }
+
+function pulisci($v, $max) {
+    $v = trim((string)$v);
+    $v = str_replace(["\r", "\n"], ' ', $v); // blocca header injection
+    return mb_substr($v, 0, $max);
+}
+$nome  = pulisci($_POST['nome'] ?? '', 100);
+$tel   = pulisci($_POST['telefono'] ?? '', 40);
+$email = pulisci($_POST['email'] ?? '', 150);
+$msg   = trim((string)($_POST['messaggio'] ?? ''));
+$msg   = mb_substr(str_replace("\r", '', $msg), 0, 4000);
+
+if ($nome === '' || $msg === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || empty($_POST['privacy'])) {
+    risposta(false, 'Compila nome, email valida, messaggio e accetta l\'informativa privacy.', $wantsJson);
+}
+
+$oggetto = '=?UTF-8?B?' . base64_encode('Richiesta dal sito – ' . $nome) . '?=';
+$corpo = "Nuova richiesta dal sito\n\nNome: $nome\nTelefono: " . ($tel ?: '-') . "\nEmail: $email\n\nMessaggio:\n$msg\n\n--\nConsenso privacy: SI (" . date('d/m/Y H:i') . ")\n";
+$headers = [
+    'From: Sito Studio <' . $MITTENTE . '>',
+    'Reply-To: ' . $email,
+    'MIME-Version: 1.0',
+    'Content-Type: text/plain; charset=UTF-8',
+];
+$ok = mail($DESTINATARIO, $oggetto, $corpo, implode("\r\n", $headers), '-f' . $MITTENTE);
+risposta($ok, $ok ? 'Grazie, la tua richiesta è stata inviata. Ti risponderemo al più presto.' : 'Invio non riuscito. Chiama lo studio al 045 9690450.', $wantsJson);
