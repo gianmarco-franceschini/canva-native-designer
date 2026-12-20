@@ -4,26 +4,28 @@
 $DESTINATARIO = 'avv.barbarafraccaroli@gmail.com';
 $MITTENTE     = 'noreply@avv.barbarafraccaroli.it'; // deve essere una casella/dominio del proprio hosting
 
+date_default_timezone_set('Europe/Rome');
 header('X-Content-Type-Options: nosniff');
+if (!function_exists('mb_substr')) { function mb_substr($s, $a, $l) { return substr($s, $a, $l); } }
 $wantsJson = isset($_SERVER['HTTP_ACCEPT']) && strpos($_SERVER['HTTP_ACCEPT'], 'application/json') !== false;
 
 function risposta($ok, $msg, $wantsJson) {
     if ($wantsJson) {
         header('Content-Type: application/json; charset=utf-8');
         http_response_code($ok ? 200 : 400);
-        echo json_encode(['ok' => $ok, 'message' => $msg]);
+        echo json_encode(['ok' => $ok, 'message' => $msg], JSON_UNESCAPED_UNICODE);
     } else {
         header('Location: index.html?invio=' . ($ok ? 'ok' : 'errore') . '#contatti');
     }
     exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { header('Location: index.html#contatti'); exit; }
 
 // Anti-spam: campo trappola (deve restare vuoto) e tempo minimo di compilazione
 if (!empty($_POST['sito_web'])) { risposta(true, 'Richiesta inviata.', $wantsJson); }
 $t = isset($_POST['t']) ? (int)$_POST['t'] : 0;
-if ($t > 0 && (time() - $t) < 3) { risposta(false, 'Riprova tra qualche secondo.', $wantsJson); }
+if ($t > 0 && (time() - $t) < 3 && (time() - $t) >= 0) { risposta(false, 'Riprova tra qualche secondo.', $wantsJson); }
 
 function pulisci($v, $max) {
     $v = trim((string)$v);
