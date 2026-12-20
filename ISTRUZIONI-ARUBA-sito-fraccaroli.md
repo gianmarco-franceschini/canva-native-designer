@@ -18,6 +18,7 @@ Tutto il contenuto della cartella `studio-fraccaroli/`, **mantenendo le sottocar
 |---|---|
 | `index.html` | la pagina del sito |
 | `privacy.html` | l'informativa privacy |
+| `404.html` | la pagina "pagina non trovata" (funziona quando il sito è nella cartella principale del dominio) |
 | `separazione-divorzio/` (cartella con `index.html`) | la pagina Separazione e divorzio |
 | `affidamento-figli/` (cartella con `index.html`) | la pagina Affidamento dei figli |
 | `mediazione-familiare/` (cartella con `index.html`) | la pagina Mediazione familiare |

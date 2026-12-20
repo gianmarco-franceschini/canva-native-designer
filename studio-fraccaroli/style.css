@@ -138,3 +138,5 @@ summary{list-style:none;position:relative;padding-right:36px}
 summary::-webkit-details-marker{display:none}
 summary::after{content:"";position:absolute;right:6px;top:50%;width:10px;height:10px;border-right:1.5px solid var(--goldt);border-bottom:1.5px solid var(--goldt);transform:translateY(-70%) rotate(45deg);transition:transform .3s ease}
 details[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
+
+@media print{.reveal{opacity:1!important;transform:none!important}.site-header,.menu-btn,.tel-m,.map,form{display:none}}

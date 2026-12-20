@@ -40,17 +40,30 @@
 
   var y=document.getElementById('y');if(y)y.textContent=new Date().getFullYear();
 
-  if('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-    var els=document.querySelectorAll('section h2, .rule, .card, .steps > div, .info p, .box, details, .ph, form, .doc h2, .doc > p, .doc ul, .cta');
-    var io=new IntersectionObserver(function(entries){
-      entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}});
-    },{rootMargin:'0px 0px -8% 0px',threshold:0.08});
-    els.forEach(function(el,i){
-      var r=el.getBoundingClientRect();
-      if(r.top<window.innerHeight)return;
+  // Comparsa delle sezioni durante lo scorrimento (robusta anche con scorrimento veloce e salti ai link)
+  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    var els=[].slice.call(document.querySelectorAll('section h2, .rule, .card, .steps > div, .info p, .box, details, .ph, form, .doc h2, .doc > p, .doc ul, .cta'));
+    els=els.filter(function(el){return el.getBoundingClientRect().top>window.innerHeight});
+    els.forEach(function(el){
       el.classList.add('reveal');
       if(el.matches('.card, .steps > div'))el.style.transitionDelay=(Array.prototype.indexOf.call(el.parentNode.children,el)%4)*80+'ms';
-      io.observe(el);
     });
+    var ticking=false;
+    function check(){
+      ticking=false;
+      var limit=window.innerHeight*0.94;
+      if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4)limit=1e9;
+      els=els.filter(function(el){
+        if(el.getBoundingClientRect().top<limit){el.classList.add('in');return false}
+        return true;
+      });
+      if(!els.length){window.removeEventListener('scroll',onS);window.removeEventListener('resize',onS)}
+    }
+    function onS(){if(!ticking){ticking=true;requestAnimationFrame(check)}}
+    window.addEventListener('scroll',onS,{passive:true});
+    window.addEventListener('resize',onS);
+    window.addEventListener('load',check);
+    window.addEventListener('hashchange',function(){setTimeout(check,50)});
+    window.addEventListener('beforeprint',function(){els.forEach(function(el){el.classList.add('in')})});
   }
 })();
