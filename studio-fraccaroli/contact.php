@@ -42,17 +42,13 @@ $appuntamento = (($_POST['tipo'] ?? '') === 'appuntamento');
 if ($appuntamento) {
     // Richiesta di appuntamento: solo valori ammessi per i campi a scelta
     $aree   = ['Separazione o divorzio', 'Affidamento e mantenimento dei figli', 'Mediazione familiare', 'Amministrazione di sostegno', 'Convivenze e unioni civili', 'Altro'];
-    $giorniOk = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì'];
-    $fasce  = ['Indifferente', 'Mattina', 'Pomeriggio'];
     $area   = in_array($_POST['area'] ?? '', $aree, true) ? $_POST['area'] : 'Non indicato';
-    $giorni = array_values(array_intersect($giorniOk, (array)($_POST['giorni'] ?? [])));
-    $fascia = in_array($_POST['fascia'] ?? '', $fasce, true) ? $_POST['fascia'] : 'Indifferente';
     $emailOk = ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL));
     if ($nome === '' || ($tel === '' && !$emailOk) || ($email !== '' && !$emailOk) || empty($_POST['privacy'])) {
         risposta(false, 'Indichi nome, almeno un recapito (telefono o email valida) e confermi di aver letto l\'informativa privacy.', $wantsJson);
     }
     $oggetto = '=?UTF-8?B?' . base64_encode('Richiesta appuntamento – ' . $nome) . '?=';
-    $corpo = "Nuova RICHIESTA DI APPUNTAMENTO dal sito\n\nNome: $nome\nTelefono: " . ($tel ?: '-') . "\nEmail: " . ($email ?: '-') . "\n\nArgomento: $area\nGiorni preferiti: " . ($giorni ? implode(', ', $giorni) : 'indifferente') . "\nFascia oraria: $fascia\n\nNota:\n" . ($msg !== '' ? $msg : '-') . "\n\n--\nInformativa privacy letta: SI (" . date('d/m/Y H:i') . ")\n";
+    $corpo = "Nuova RICHIESTA DI APPUNTAMENTO dal sito\n\nNome: $nome\nTelefono: " . ($tel ?: '-') . "\nEmail: " . ($email ?: '-') . "\n\nArgomento: $area\n\nNota:\n" . ($msg !== '' ? $msg : '-') . "\n\n--\nInformativa privacy letta: SI (" . date('d/m/Y H:i') . ")\n";
 } else {
     if ($nome === '' || $msg === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || empty($_POST['privacy'])) {
         risposta(false, 'Compili nome, email valida, messaggio e confermi di aver letto l\'informativa privacy.', $wantsJson);

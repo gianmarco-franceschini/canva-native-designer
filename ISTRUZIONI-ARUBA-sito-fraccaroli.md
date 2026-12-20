@@ -65,23 +65,23 @@ I moduli (contatto e richiesta di appuntamento) inviano le email da `noreply@avv
 - [ ] Il menu in alto (**L'avvocato · Aree di attività · Contatti**) porta alle sezioni con uno scorrimento morbido; su telefono il menu si apre con l'icona ☰ e si chiude dopo la scelta.
 - [ ] Dal cellulare, toccando il numero (sezione Contatti, fondo pagina, pulsante **"Chiama 045 9690450"** in fondo alle pagine di approfondimento) parte la chiamata allo studio.
 - [ ] Toccando l'**indirizzo** (sezione Contatti, fondo pagina e riquadro finale delle pagine di approfondimento) si apre Google Maps su Rigaste San Zeno 25: l'indirizzo stesso è il collegamento, senza la scritta "Apri in Google Maps"; toccando l'**email** si apre il programma di posta.
-- [ ] **Richiesta di appuntamento**: premere "Richiedi un appuntamento" (in alto nella home e in fondo a ogni pagina di approfondimento; nella sezione Contatti non c'è, per evitare il doppione con il modulo). Si apre una finestra breve: obbligatori solo il nome e **un recapito** (telefono oppure email); argomento, giorni, fascia oraria e nota sono nella voce facoltativa "Aggiungi argomento e preferenze". Fare due prove:
+- [ ] **Richiesta di appuntamento**: premere "Richiedi un appuntamento" (in alto nella home e in fondo a ogni pagina di approfondimento; nella sezione Contatti non c'è, per evitare il doppione con il modulo). Si apre una finestra breve: obbligatori solo il nome e **un recapito** (telefono oppure email); argomento e breve nota sono nella voce facoltativa "Aggiungi argomento e una breve nota". Fare due prove:
   1. solo nome e telefono;
-  2. nome, email e preferenze compilate.
+  2. nome, email, argomento e nota compilati.
 
   Entrambe devono arrivare su avv.barbarafraccaroli@gmail.com con oggetto *"Richiesta appuntamento – Nome"* (controllare anche *Spam*). Nella seconda, rispondendo all'email la risposta deve andare all'indirizzo inserito.
 - [ ] **Modulo di contatto** (sezione Contatti della home, con i nomi dei campi sopra le caselle; serve sia per chiedere un appuntamento sia per informazioni): inviare un messaggio di prova e verificare che arrivi con oggetto *"Richiesta dal sito – Nome"*. Rispondendo all'email, la risposta deve andare all'indirizzo inserito nel modulo.
 - [ ] La pagina "Informativa privacy" si apre dal fondo pagina e da entrambi i moduli.
-- [ ] In ogni pagina di approfondimento, subito dopo l'introduzione, compare il riquadro **"Quando può aiutarla lo studio"**; nella home, accanto alla foto, i tre titoli dell'avvocata con la loro spiegazione.
+- [ ] In ogni pagina di approfondimento, subito dopo l'introduzione, compare il riquadro **"Quando può aiutarla lo studio"**; nella home la foto dell'avvocata compare già nella prima schermata, accanto al titolo; più sotto, nella presentazione, i tre titoli dell'avvocata con la loro spiegazione.
 - [ ] Scrivendo un indirizzo inesistente (es. `/prova-123`) compare la pagina "pagina non trovata" del sito.
 
 ## 5-bis. Da confermare con l'avvocata prima di pubblicare
 
-- [ ] **Primo colloquio** (riquadro nella sezione Contatti): durata, se è gratuito o a pagamento (e l'eventuale importo), tempi di risposta alle richieste. Una volta confermati vanno aggiunti nel riquadro: in `index.html` c'è una nota nascosta *"DA CONFERMARE CON L'AVVOCATA"* nel punto esatto.
+- [ ] **Primo colloquio** (riquadro "Come si arriva al primo colloquio", in tre passaggi, nella sezione Contatti): durata, se è gratuito o a pagamento (e l'eventuale importo), tempi di risposta alle richieste. Una volta confermati vanno aggiunti nel riquadro: in `index.html` c'è una nota nascosta *"DA CONFERMARE CON L'AVVOCATA"* nel punto esatto.
 - [ ] **Frasi sul metodo** nella sezione "L'avvocato" della home (es. "una lunga pratica che permette di indicare con realismo strade, tempi e rischi", "meno conflitto, tempi più brevi"): devono essere approvate da lei per ragioni deontologiche.
 - [ ] **Testi giuridici** delle 4 pagine di approfondimento e dei riquadri "Quando può aiutarla lo studio".
 - [ ] **Tempi di conservazione dei dati** indicati nell'informativa privacy.
-- [ ] Consigliati: una **foto** in alta risoluzione (almeno 600×600 pixel, da salvare come `foto-barbara-fraccaroli.jpg`) e un'**email con il dominio dello studio** (es. `studio@barbarafraccaroli.it`, creabile dal pannello Aruba) al posto di Gmail; in quel caso vedere il punto 6-bis.
+- [ ] Consigliati: una **foto** in alta risoluzione (almeno 600×600 pixel; ora la foto è anche nella prima schermata e l'attuale, di 200×200, su schermi nitidi può apparire poco definita, da salvare come `foto-barbara-fraccaroli.jpg`) e un'**email con il dominio dello studio** (es. `studio@barbarafraccaroli.it`, creabile dal pannello Aruba) al posto di Gmail; in quel caso vedere il punto 6-bis.
 
 ## 6. Se si usa un indirizzo diverso da avv.barbarafraccaroli.it
 

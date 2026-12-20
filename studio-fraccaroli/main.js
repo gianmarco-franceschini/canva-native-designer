@@ -42,7 +42,7 @@
 
   // Comparsa delle sezioni durante lo scorrimento (robusta anche con scorrimento veloce e salti ai link)
   if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-    var els=[].slice.call(document.querySelectorAll('section h2, .rule, .card, .perk, .info p, .help, .first, details, .ph, form, .doc h2, .doc > p, .doc ul, .cta'));
+    var els=[].slice.call(document.querySelectorAll('section h2, .rule, .card, .perk, .info p, .help, .first, details, form, .doc h2, .doc > p, .doc ul, .cta'));
     els=els.filter(function(el){return el.getBoundingClientRect().top>window.innerHeight});
     els.forEach(function(el){
       el.classList.add('reveal');
@@ -87,14 +87,8 @@
   '<div class="appt-2"><label>Telefono<input name="telefono" type="tel" maxlength="40" autocomplete="tel"></label>'+
   '<label>Email<input name="email" type="email" maxlength="150" autocomplete="email"></label></div>'+
   '<p class="appt-hint">* Basta un recapito: telefono oppure email.</p>'+
-  '<details class="appt-more"><summary>Aggiungi argomento e preferenze (facoltativo)</summary>'+
+  '<details class="appt-more"><summary>Aggiungi argomento e una breve nota (facoltativo)</summary>'+
   '<label>Argomento<select name="area"><option value="">— Non indicato —</option><option>Separazione o divorzio</option><option>Affidamento e mantenimento dei figli</option><option>Mediazione familiare</option><option>Amministrazione di sostegno</option><option>Convivenze e unioni civili</option><option>Altro</option></select></label>'+
-  '<fieldset><legend>Giorni preferiti</legend><div class="appt-days">'+
-  ['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì'].map(function(g){return '<label class="pill"><input type="checkbox" name="giorni[]" value="'+g+'"><span>'+g+'</span></label>'}).join('')+
-  '</div></fieldset>'+
-  '<fieldset><legend>Fascia oraria</legend><div class="appt-days">'+
-  ['Indifferente','Mattina','Pomeriggio'].map(function(g,i){return '<label class="pill"><input type="radio" name="fascia" value="'+g+'"'+(i?'':' checked')+'><span>'+g+'</span></label>'}).join('')+
-  '</div></fieldset>'+
   '<label>Breve nota<textarea name="messaggio" maxlength="2000" placeholder="Non inserisca dati sensibili"></textarea></label>'+
   '</details>'+
   '<label class="chk"><input type="checkbox" name="privacy" value="1" required><span>Ho letto l\'<a href="'+privacy+'" target="_blank">informativa privacy</a>.</span></label>'+

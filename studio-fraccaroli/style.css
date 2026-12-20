@@ -47,7 +47,6 @@ summary{cursor:pointer;font-size:20px;color:var(--navy);list-style-position:outs
 footer{background:var(--navy);color:#b9c0d0;padding:44px 0;font-family:system-ui,sans-serif;font-size:13px;line-height:1.8}
 footer a{color:#fff}
 @media(max-width:760px){.two{grid-template-columns:1fr;gap:34px}.brand{font-size:17px}.hero p{font-size:18px}section{padding:64px 0}.hero{padding:80px 0}}
-.ph{width:200px;height:200px;object-fit:cover;border-radius:50%;border:3px solid var(--gold);display:block;margin-bottom:26px}
 .doc{padding-top:60px;padding-bottom:80px;max-width:820px}.doc h2{font-size:28px;margin:44px 0 12px}.doc h3{font-size:21px;margin:26px 0 8px}.doc p,.doc li{font-size:18px;margin-bottom:12px}.doc ul{padding-left:22px}
 .crumbs{font-family:system-ui,sans-serif;font-size:13px;color:var(--mute);margin-bottom:22px}.crumbs a{color:var(--mute)}
 .lead{font-size:20px;color:var(--ink)}
@@ -154,12 +153,6 @@ dialog.appt[open]{animation:apptIn .28s ease}
 .appt-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .appt-f fieldset{border:0;padding:0;margin:0}
 .appt-f legend{font-size:13px;font-weight:600;margin-bottom:8px}
-.appt-days{display:flex;flex-wrap:wrap;gap:8px}
-.pill{cursor:pointer}
-.pill input{position:absolute;opacity:0;width:1px;height:1px}
-.pill span{display:inline-block;padding:8px 14px;border:1px solid var(--line);font-size:14px;transition:background .2s,color .2s,border-color .2s}
-.pill input:checked+span{background:var(--navy);color:#fff;border-color:var(--navy)}
-.pill input:focus-visible+span{outline:2px solid var(--goldt);outline-offset:2px}
 .appt-f .chk{font-weight:400;font-size:13px;display:flex;gap:10px;align-items:flex-start}
 .appt-f .btn{width:100%;border:0;cursor:pointer}
 .appt-esito{font-size:15px;min-height:20px}
@@ -196,9 +189,10 @@ label.fl{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:-8px;let
 /* Il primo colloquio (contatti) */
 .first{background:var(--cream);border:1px solid var(--line);padding:20px 22px;margin:8px 0 18px}
 .info .first-t{font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--goldt);font-weight:600;margin-bottom:10px}
-.first ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
-.first li{position:relative;padding-left:22px;font-size:16px;line-height:1.5}
-.first li::before{content:"";position:absolute;left:0;top:.6em;width:7px;height:7px;background:var(--gold);border-radius:50%}
+.first ol{list-style:none;padding:0;margin:0;display:grid;gap:12px;counter-reset:st}
+.first li{position:relative;padding-left:40px;font-size:16px;line-height:1.5;counter-increment:st}
+.first li::before{content:counter(st);position:absolute;left:0;top:0;width:27px;height:27px;border-radius:50%;background:var(--navy);color:#fff;font:600 14px/27px system-ui,sans-serif;text-align:center}
+.info .first li b{display:inline;margin:0;font:inherit;font-weight:700;letter-spacing:normal;text-transform:none;color:var(--navy)}
 /* Modulo appuntamento breve */
 .appt-hint{font-size:13px;color:var(--mute);margin-top:-6px}
 .appt-more{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0}
@@ -206,3 +200,6 @@ label.fl{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:-8px;let
 .appt-more[open]{display:grid;gap:14px}
 .appt-more>label{display:grid;gap:6px;font-size:13px;font-weight:600}
 .appt-more[open] summary{margin-bottom:4px}
+.hero-g{display:grid;grid-template-columns:1fr auto;gap:56px;align-items:center}
+.hero-ph{width:200px;height:200px;object-fit:cover;border-radius:50%;border:3px solid var(--gold);animation:heroIn .8s ease .18s both}
+@media(max-width:760px){.hero-g{grid-template-columns:1fr;gap:28px}.hero-ph{order:-1;width:132px;height:132px}}
