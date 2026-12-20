@@ -62,12 +62,25 @@ I moduli (contatto e richiesta di appuntamento) inviano le email da `noreply@avv
 ## 5. Controlli dopo la pubblicazione
 
 - [ ] Il sito si apre da computer e da telefono, con il lucchetto.
-- [ ] Dal cellulare, il pulsante **"Chiama 045 9690450"** (e "Chiama" in alto) avvia la chiamata allo studio.
+- [ ] Il menu in alto (**L'avvocato · Aree di attività · Contatti**) porta alle sezioni con uno scorrimento morbido; su telefono il menu si apre con l'icona ☰ e si chiude dopo la scelta.
+- [ ] Dal cellulare, toccando il numero (sezione Contatti, fondo pagina, pulsante **"Chiama 045 9690450"** in fondo alle pagine di approfondimento) parte la chiamata allo studio.
 - [ ] Toccando l'**indirizzo** (sezione Contatti e fondo pagina) si apre Google Maps su Rigaste San Zeno 25; toccando l'**email** si apre il programma di posta.
-- [ ] **Richiesta di appuntamento**: premere "Richiedi un appuntamento" (in alto nella home e in fondo a ogni pagina di approfondimento). Si apre una finestra con nome, telefono, email, argomento, giorni e fascia oraria preferiti. Inviare una richiesta di prova: deve arrivare su avv.barbarafraccaroli@gmail.com con oggetto *"Richiesta appuntamento – Nome"* (controllare anche *Spam*).
-- [ ] **Modulo di contatto** (sezione Contatti della home): inviare un messaggio di prova e verificare che arrivi con oggetto *"Richiesta dal sito – Nome"*. Rispondendo all'email, la risposta deve andare all'indirizzo inserito nel modulo.
+- [ ] **Richiesta di appuntamento**: premere "Richiedi un appuntamento" (in alto nella home, nella sezione Contatti e in fondo a ogni pagina di approfondimento). Si apre una finestra breve: obbligatori solo il nome e **un recapito** (telefono oppure email); argomento, giorni, fascia oraria e nota sono nella voce facoltativa "Aggiungi argomento e preferenze". Fare due prove:
+  1. solo nome e telefono;
+  2. nome, email e preferenze compilate.
+
+  Entrambe devono arrivare su avv.barbarafraccaroli@gmail.com con oggetto *"Richiesta appuntamento – Nome"* (controllare anche *Spam*). Nella seconda, rispondendo all'email la risposta deve andare all'indirizzo inserito.
+- [ ] **Modulo di contatto** (sezione Contatti della home, con i nomi dei campi sopra le caselle): inviare un messaggio di prova e verificare che arrivi con oggetto *"Richiesta dal sito – Nome"*. Rispondendo all'email, la risposta deve andare all'indirizzo inserito nel modulo.
 - [ ] La pagina "Informativa privacy" si apre dal fondo pagina e da entrambi i moduli.
 - [ ] Scrivendo un indirizzo inesistente (es. `/prova-123`) compare la pagina "pagina non trovata" del sito.
+
+## 5-bis. Da confermare con l'avvocata prima di pubblicare
+
+- [ ] **Primo colloquio** (riquadro nella sezione Contatti): durata, se è gratuito o a pagamento (e l'eventuale importo), tempi di risposta alle richieste. Una volta confermati vanno aggiunti nel riquadro: in `index.html` c'è una nota nascosta *"DA CONFERMARE CON L'AVVOCATA"* nel punto esatto.
+- [ ] **Frasi sul metodo** nella sezione "L'avvocato" della home (es. "una lunga pratica che permette di indicare con realismo strade, tempi e rischi", "meno conflitto, tempi più brevi"): devono essere approvate da lei per ragioni deontologiche.
+- [ ] **Testi giuridici** delle 4 pagine di approfondimento e dei riquadri "Quando può aiutarla lo studio".
+- [ ] **Tempi di conservazione dei dati** indicati nell'informativa privacy.
+- [ ] Consigliati: una **foto** in alta risoluzione (almeno 600×600 pixel, da salvare come `foto-barbara-fraccaroli.jpg`) e un'**email con il dominio dello studio** (es. `studio@barbarafraccaroli.it`, creabile dal pannello Aruba) al posto di Gmail; in quel caso vedere il punto 6-bis.
 
 ## 6. Se si usa un indirizzo diverso da avv.barbarafraccaroli.it
 
@@ -75,7 +88,8 @@ L'indirizzo compare in: tutte le pagine `.html` (canonical, anteprima social, da
 
 ## 6-bis. Se cambiano telefono o email
 
-- **Email che riceve i moduli**: solo `contact.php`, riga 4 (`$DESTINATARIO = ...`).
+- **Email che riceve i moduli**: `contact.php`, riga 4 (`$DESTINATARIO = ...`).
+- **Email mostrata sul sito**: tutte le pagine `.html` (sezione Contatti e fondo pagina) e l'informativa privacy (titolare e diritti); se si abbandona Gmail, togliere anche il paragrafo su Gmail al punto 5 dell'informativa.
 - **Numero di telefono**: compare in tutte le pagine `.html`, in `main.js` (finestra appuntamento) e nei messaggi di errore di `contact.php`. Conviene chiedere di aggiornarlo con una sostituzione automatica su tutti i file, per non dimenticarne nessuno.
 
 ## 7. Facoltativo ma consigliato
