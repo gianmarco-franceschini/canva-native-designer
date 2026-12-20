@@ -140,3 +140,6 @@ summary::after{content:"";position:absolute;right:6px;top:50%;width:10px;height:
 details[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
 
 @media print{.reveal{opacity:1!important;transform:none!important}.site-header,.menu-btn,.tel-m,.map,form{display:none}}
+.grid.g2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:760px){.grid.g2{grid-template-columns:1fr}}
+.info a.maplink{display:inline-block;margin-top:6px;font-family:system-ui,sans-serif;font-size:15px;color:var(--goldt);border-bottom-color:currentColor}
