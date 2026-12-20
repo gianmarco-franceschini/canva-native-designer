@@ -195,3 +195,31 @@ html{scroll-padding-top:84px}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
 main{animation:pageIn .45s ease both}
 @keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* Elementi distintivi (home) */
+.perks{display:grid;gap:18px}
+.perk{border-left:2px solid var(--gold);padding:4px 0 4px 20px}
+.perk-k{font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--goldt);font-weight:600}
+.perk h3{font-size:20px;margin:4px 0 6px;color:var(--navy);font-weight:400}
+.perk p{font-size:16px;color:var(--mute);line-height:1.6}
+/* Riquadro "Quando può aiutarla lo studio" */
+.help{background:var(--cream);border:1px solid var(--line);padding:26px 28px;margin:30px 0 10px}
+.doc .help h2{font-size:22px;margin:0 0 14px}
+.help ul{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.doc .help li{position:relative;padding-left:30px;margin:0;font-size:17px;line-height:1.55}
+.help li::before{content:"";position:absolute;left:2px;top:.35em;width:14px;height:8px;border-left:2px solid var(--goldt);border-bottom:2px solid var(--goldt);transform:rotate(-45deg)}
+@media(max-width:560px){.help{padding:20px 18px}}
+/* Etichette sempre visibili */
+label.fl{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:-8px;letter-spacing:.02em}
+/* Il primo colloquio (contatti) */
+.first{background:var(--cream);border:1px solid var(--line);padding:20px 22px;margin:8px 0 18px}
+.info .first-t{font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--goldt);font-weight:600;margin-bottom:10px}
+.first ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.first li{position:relative;padding-left:22px;font-size:16px;line-height:1.5}
+.first li::before{content:"";position:absolute;left:0;top:.6em;width:7px;height:7px;background:var(--gold);border-radius:50%}
+/* Modulo appuntamento breve */
+.appt-hint{font-size:13px;color:var(--mute);margin-top:-6px}
+.appt-more{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0}
+.appt-more summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--goldt)}
+.appt-more[open]{display:grid;gap:14px}
+.appt-more>label{display:grid;gap:6px;font-size:13px;font-weight:600}
+.appt-more[open] summary{margin-bottom:4px}

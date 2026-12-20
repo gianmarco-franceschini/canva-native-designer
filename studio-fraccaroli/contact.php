@@ -47,11 +47,12 @@ if ($appuntamento) {
     $area   = in_array($_POST['area'] ?? '', $aree, true) ? $_POST['area'] : 'Non indicato';
     $giorni = array_values(array_intersect($giorniOk, (array)($_POST['giorni'] ?? [])));
     $fascia = in_array($_POST['fascia'] ?? '', $fasce, true) ? $_POST['fascia'] : 'Indifferente';
-    if ($nome === '' || $tel === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || empty($_POST['privacy'])) {
-        risposta(false, 'Compili nome, telefono, email valida e confermi di aver letto l\'informativa privacy.', $wantsJson);
+    $emailOk = ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL));
+    if ($nome === '' || ($tel === '' && !$emailOk) || ($email !== '' && !$emailOk) || empty($_POST['privacy'])) {
+        risposta(false, 'Indichi nome, almeno un recapito (telefono o email valida) e confermi di aver letto l\'informativa privacy.', $wantsJson);
     }
     $oggetto = '=?UTF-8?B?' . base64_encode('Richiesta appuntamento – ' . $nome) . '?=';
-    $corpo = "Nuova RICHIESTA DI APPUNTAMENTO dal sito\n\nNome: $nome\nTelefono: $tel\nEmail: $email\n\nArgomento: $area\nGiorni preferiti: " . ($giorni ? implode(', ', $giorni) : 'indifferente') . "\nFascia oraria: $fascia\n\nNota:\n" . ($msg !== '' ? $msg : '-') . "\n\n--\nInformativa privacy letta: SI (" . date('d/m/Y H:i') . ")\n";
+    $corpo = "Nuova RICHIESTA DI APPUNTAMENTO dal sito\n\nNome: $nome\nTelefono: " . ($tel ?: '-') . "\nEmail: " . ($email ?: '-') . "\n\nArgomento: $area\nGiorni preferiti: " . ($giorni ? implode(', ', $giorni) : 'indifferente') . "\nFascia oraria: $fascia\n\nNota:\n" . ($msg !== '' ? $msg : '-') . "\n\n--\nInformativa privacy letta: SI (" . date('d/m/Y H:i') . ")\n";
 } else {
     if ($nome === '' || $msg === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || empty($_POST['privacy'])) {
         risposta(false, 'Compili nome, email valida, messaggio e confermi di aver letto l\'informativa privacy.', $wantsJson);
@@ -61,9 +62,9 @@ if ($appuntamento) {
 }
 $headers = [
     'From: Sito Studio <' . $MITTENTE . '>',
-    'Reply-To: ' . $email,
     'MIME-Version: 1.0',
     'Content-Type: text/plain; charset=UTF-8',
 ];
+if (filter_var($email, FILTER_VALIDATE_EMAIL)) { $headers[] = 'Reply-To: ' . $email; }
 $ok = mail($DESTINATARIO, $oggetto, $corpo, implode("\r\n", $headers), '-f' . $MITTENTE);
 risposta($ok, $ok ? ($appuntamento ? 'Grazie, la richiesta è stata inviata. Lo studio la ricontatterà per confermare giorno e ora.' : 'Grazie, la richiesta è stata inviata. Lo studio la ricontatterà al più presto.') : 'Invio non riuscito. Chiami lo studio al 045 9690450.', $wantsJson);
