@@ -50,11 +50,12 @@ if ($appuntamento) {
     $oggetto = '=?UTF-8?B?' . base64_encode('Richiesta appuntamento – ' . $nome) . '?=';
     $corpo = "Nuova RICHIESTA DI APPUNTAMENTO dal sito\n\nNome: $nome\nTelefono: " . ($tel ?: '-') . "\nEmail: " . ($email ?: '-') . "\n\nArgomento: $area\n\nNota:\n" . ($msg !== '' ? $msg : '-') . "\n\n--\nInformativa privacy letta: SI (" . date('d/m/Y H:i') . ")\n";
 } else {
-    if ($nome === '' || $msg === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || empty($_POST['privacy'])) {
-        risposta(false, 'Compili nome, email valida, messaggio e confermi di aver letto l\'informativa privacy.', $wantsJson);
+    $emailOk = ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL));
+    if ($nome === '' || ($tel === '' && !$emailOk) || ($email !== '' && !$emailOk) || empty($_POST['privacy'])) {
+        risposta(false, 'Indichi nome, almeno un recapito (telefono o email valida) e confermi di aver letto l\'informativa privacy.', $wantsJson);
     }
     $oggetto = '=?UTF-8?B?' . base64_encode('Richiesta dal sito – ' . $nome) . '?=';
-    $corpo = "Nuova richiesta dal sito\n\nNome: $nome\nTelefono: " . ($tel ?: '-') . "\nEmail: $email\n\nMessaggio:\n$msg\n\n--\nInformativa privacy letta: SI (" . date('d/m/Y H:i') . ")\n";
+    $corpo = "Nuova richiesta dal sito\n\nNome: $nome\nTelefono: " . ($tel ?: '-') . "\nEmail: " . ($email ?: '-') . "\n\nMessaggio:\n" . ($msg !== '' ? $msg : '-') . "\n\n--\nInformativa privacy letta: SI (" . date('d/m/Y H:i') . ")\n";
 }
 $headers = [
     'From: Sito Studio <' . $MITTENTE . '>',

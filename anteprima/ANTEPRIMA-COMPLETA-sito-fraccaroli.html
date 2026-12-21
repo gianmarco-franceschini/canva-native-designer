@@ -284,12 +284,13 @@ label.fl{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:-8px;let
 </ol>
 </div>
 </div>
-<form id="cf" action="contact.php" method="post">
+<form id="cf" action="contact.php" method="post" novalidate>
     <p class="form-intro">Può scrivere allo studio per chiedere un appuntamento o informazioni.</p>
     <label class="fl" for="f-nome">Nome e cognome *</label><input id="f-nome" name="nome" required maxlength="100" autocomplete="name">
     <label class="fl" for="f-tel">Telefono</label><input id="f-tel" name="telefono" type="tel" maxlength="40" autocomplete="tel">
-    <label class="fl" for="f-email">Email *</label><input id="f-email" name="email" type="email" required maxlength="150" autocomplete="email">
-    <label class="fl" for="f-msg">Messaggio *</label><textarea id="f-msg" name="messaggio" placeholder="Descriva brevemente la sua richiesta (non inserisca dati sensibili)" required maxlength="4000"></textarea>
+    <label class="fl" for="f-email">Email</label><input id="f-email" name="email" type="email" maxlength="150" autocomplete="email">
+    <p class="appt-hint">* Basta un recapito: telefono oppure email.</p>
+    <label class="fl" for="f-msg">Messaggio (facoltativo)</label><textarea id="f-msg" name="messaggio" placeholder="Descriva brevemente la sua richiesta (non inserisca dati sensibili)" maxlength="4000"></textarea>
     <div aria-hidden="true" style="position:absolute;left:-9999px"><label>Non compilare<input name="sito_web" tabindex="-1" autocomplete="off"></label></div>
     <input type="hidden" name="t" id="t">
     <label class="chk"><input type="checkbox" name="privacy" value="1" required><span>Ho letto l'<a href="#/privacy">informativa privacy</a>.</span></label>
@@ -613,7 +614,12 @@ window.addEventListener('hashchange',show);show();})();
  if(q==='ok')e.textContent='Grazie, la richiesta è stata inviata.';
  if(q==='errore')e.textContent='Invio non riuscito. Chiami lo studio al 045 9690450.';
  f.addEventListener('submit',function(ev){
-  ev.preventDefault();var b=f.querySelector('button');b.disabled=true;e.textContent='Invio in corso…';
+  ev.preventDefault();
+  if(!f.nome.value.trim()){e.textContent='Indichi nome e cognome.';f.nome.focus();return}
+  if(!f.telefono.value.trim()&&!f.email.value.trim()){e.textContent='Indichi almeno un recapito: telefono oppure email.';f.telefono.focus();return}
+  if(f.email.value.trim()&&!f.email.checkValidity()){e.textContent='L\'indirizzo email non sembra corretto.';f.email.focus();return}
+  if(!f.privacy.checked){e.textContent='Confermi di aver letto l\'informativa privacy.';f.privacy.focus();return}
+  var b=f.querySelector('button');b.disabled=true;e.textContent='Invio in corso…';
   fetch(f.action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}})
   .then(function(r){if(!r.headers.get('content-type')||r.headers.get('content-type').indexOf('json')<0)throw 0;return r.json()}).then(function(d){e.textContent=d.message;if(d.ok)f.reset();b.disabled=false})
   .catch(function(){e.textContent='Invio non riuscito. Chiami lo studio al 045 9690450.';b.disabled=false});

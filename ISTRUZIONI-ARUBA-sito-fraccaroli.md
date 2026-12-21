@@ -70,7 +70,7 @@ I moduli (contatto e richiesta di appuntamento) inviano le email da `noreply@avv
   2. nome, email, argomento e nota compilati.
 
   Entrambe devono arrivare su avv.barbarafraccaroli@gmail.com con oggetto *"Richiesta appuntamento – Nome"* (controllare anche *Spam*). Nella seconda, rispondendo all'email la risposta deve andare all'indirizzo inserito.
-- [ ] **Modulo di contatto** (sezione Contatti della home, con i nomi dei campi sopra le caselle; serve sia per chiedere un appuntamento sia per informazioni): inviare un messaggio di prova e verificare che arrivi con oggetto *"Richiesta dal sito – Nome"*. Rispondendo all'email, la risposta deve andare all'indirizzo inserito nel modulo.
+- [ ] **Modulo di contatto** (sezione Contatti della home, con i nomi dei campi sopra le caselle; serve sia per chiedere un appuntamento sia per informazioni; come nella finestra dell'appuntamento bastano il nome e **un recapito**, telefono oppure email, e il messaggio è facoltativo): provare anche a inviarlo con solo il telefono (nell'email ricevuta, la riga Email mostra un trattino) e con solo l'email; inviare un messaggio di prova e verificare che arrivi con oggetto *"Richiesta dal sito – Nome"*. Rispondendo all'email, la risposta deve andare all'indirizzo inserito nel modulo.
 - [ ] La pagina "Informativa privacy" si apre dal fondo pagina e da entrambi i moduli.
 - [ ] In ogni pagina di approfondimento, subito dopo l'introduzione, compare il riquadro **"Quando può aiutarla lo studio"**; nella home la foto dell'avvocata compare già nella prima schermata, accanto al titolo; più sotto, nella presentazione, i tre titoli dell'avvocata con la loro spiegazione.
 - [ ] Scrivendo un indirizzo inesistente (es. `/prova-123`) compare la pagina "pagina non trovata" del sito.
