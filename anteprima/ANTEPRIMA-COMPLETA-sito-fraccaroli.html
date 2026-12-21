@@ -13,6 +13,7 @@ a{color:inherit}
 .site-header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);transition:box-shadow .3s ease}
 .site-header.scrolled{box-shadow:0 6px 24px rgba(20,33,61,.08)}
 .hd{display:flex;align-items:center;justify-content:space-between;height:72px;gap:20px}
+.hd-call{display:none}
 .brand{font-size:19px;color:var(--navy);text-decoration:none;letter-spacing:.02em}
 .brand small{display:block;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--goldt);font-family:system-ui,sans-serif}
 .hero{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:110px 0 120px}
@@ -80,6 +81,8 @@ footer a{color:#fff}
 .menu-btn[aria-expanded="true"] span:nth-child(2){opacity:0}
 .menu-btn[aria-expanded="true"] span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
 @media(max-width:1020px){
+ .hd-call{display:inline-flex;align-items:center;gap:7px;margin-left:auto;padding:0 14px;height:40px;border:1px solid var(--navy);color:var(--navy);font-family:system-ui,sans-serif;font-size:15px;font-weight:600;text-decoration:none}
+ .hd-call:active{background:var(--navy);color:#fff}
  .menu-btn{display:block}
  .menu{position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 20px 30px rgba(20,33,61,.10);padding:0 24px;max-height:0;overflow:hidden;visibility:hidden;transition:max-height .4s ease,padding .4s ease,visibility .4s}
  .menu.open{max-height:85vh;overflow:auto;padding:8px 24px 22px;visibility:visible}
@@ -127,7 +130,7 @@ summary::-webkit-details-marker{display:none}
 summary::after{content:"";position:absolute;right:6px;top:50%;width:10px;height:10px;border-right:1.5px solid var(--goldt);border-bottom:1.5px solid var(--goldt);transform:translateY(-70%) rotate(45deg);transition:transform .3s ease}
 details[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
 
-@media print{.reveal{opacity:1!important;transform:none!important}.site-header,.menu-btn,form,dialog{display:none}}
+@media print{.reveal{opacity:1!important;transform:none!important}.site-header,.menu-btn,.hd-call,form,dialog{display:none}}
 .grid.g2{grid-template-columns:repeat(2,1fr)}
 @media(max-width:760px){.grid.g2{grid-template-columns:1fr}}
 .info a.addr{word-break:normal}
@@ -207,6 +210,7 @@ label.fl{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:-8px;let
 .hero-g{display:grid;grid-template-columns:1fr auto;gap:56px;align-items:center}
 .hero-ph{width:200px;height:200px;object-fit:cover;border-radius:50%;border:3px solid var(--gold);animation:heroIn .8s ease .18s both}
 @media(max-width:760px){.hero-g{grid-template-columns:1fr;gap:28px}.hero-ph{order:-1;width:132px;height:132px}}
+@media(max-width:360px){.hd-call span{display:none}.hd-call{padding:0 11px}}
 
 </style></head>
 <body>
@@ -214,6 +218,7 @@ label.fl{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:-8px;let
 <header class="site-header">
  <div class="wrap hd">
   <a class="brand" href="#/home">Avv. Barbara Fraccaroli<small>Studio Legale · Verona</small></a>
+  <a class="hd-call" href="tel:+390459690450" aria-label="Chiama lo studio al 045 9690450"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg><span>Chiama</span></a>
   <button class="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Apri il menu"><span></span><span></span><span></span></button>
   <nav id="menu" class="menu" aria-label="Menu principale">
    <a href="#/home/studio">L'avvocato</a>

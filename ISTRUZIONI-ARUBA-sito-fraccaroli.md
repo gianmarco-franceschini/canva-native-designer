@@ -63,6 +63,7 @@ I moduli (contatto e richiesta di appuntamento) inviano le email da `noreply@avv
 
 - [ ] Il sito si apre da computer e da telefono, con il lucchetto.
 - [ ] Il menu in alto (**L'avvocato · Aree di attività · Contatti**) porta alle sezioni con uno scorrimento morbido; su telefono il menu si apre con l'icona ☰ e si chiude dopo la scelta.
+- [ ] Dal cellulare e dal tablet, in alto accanto al menu c'è il pulsante **"Chiama"** (su schermi molto piccoli solo l'icona del telefono): toccandolo parte la chiamata allo studio. Sul computer non compare, perché il numero è già in Contatti e in fondo pagina.
 - [ ] Dal cellulare, toccando il numero (sezione Contatti, fondo pagina, pulsante **"Chiama 045 9690450"** in fondo alle pagine di approfondimento) parte la chiamata allo studio.
 - [ ] Toccando l'**indirizzo** (sezione Contatti, fondo pagina e riquadro finale delle pagine di approfondimento) si apre Google Maps su Rigaste San Zeno 25: l'indirizzo stesso è il collegamento, senza la scritta "Apri in Google Maps"; toccando l'**email** si apre il programma di posta.
 - [ ] **Richiesta di appuntamento**: premere "Richiedi un appuntamento" (in alto nella home e in fondo a ogni pagina di approfondimento; nella sezione Contatti non c'è, per evitare il doppione con il modulo). Si apre una finestra breve: obbligatori solo il nome e **un recapito** (telefono oppure email); argomento e breve nota sono nella voce facoltativa "Aggiungi argomento e una breve nota". Fare due prove:
