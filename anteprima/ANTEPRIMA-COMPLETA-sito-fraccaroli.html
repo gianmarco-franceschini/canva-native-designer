@@ -724,7 +724,7 @@ window.addEventListener('hashchange',show);show();})();
   '<label>Argomento<select name="area"><option value="">— Non indicato —</option><option>Separazione o divorzio</option><option>Affidamento e mantenimento dei figli</option><option>Mediazione familiare</option><option>Amministrazione di sostegno</option><option>Convivenze e unioni civili</option><option>Altro</option></select></label>'+
   '<label>Breve nota<textarea name="messaggio" maxlength="2000" placeholder="Non inserisca dati sensibili"></textarea></label>'+
   '</details>'+
-  '<label class="chk"><input type="checkbox" name="privacy" value="1" required><span>Ho letto l\'<a href="#/privacy">informativa privacy</a>.</span></label>'+
+  '<label class="chk"><input type="checkbox" name="privacy" value="1" required><span>Ho letto l\'<a href="#/privacy" target="_blank">informativa privacy</a>.</span></label>'+
   '<button class="btn" type="submit">Invia la richiesta</button>'+
   '<p class="appt-esito" role="status" aria-live="polite"></p>'+
   '<p class="appt-alt">Preferisce telefonare? <a href="tel:+390459690450">045 9690450</a></p>'+
@@ -779,11 +779,11 @@ window.addEventListener('hashchange',show);show();})();
     ev.preventDefault();smoothTo(el);history.pushState(null,'',url.hash);
   });
   /* Voce del menu evidenziata in base alla sezione visibile */
-  var links=[].slice.call(document.querySelectorAll('.menu>a[href*="#"]')).filter(function(a){var u=new URL(a.href,location.href);return u.pathname===location.pathname&&document.getElementById(u.hash.slice(1))});
+  var links=[].slice.call(document.querySelectorAll('.menu>a[href*="#"]')).filter(function(a){var u=new URL(a.href,location.href);return u.pathname===location.pathname&&document.getElementById(u.hash.slice(1).split('/').pop())});
   if(!links.length)return;
   var ticking=false;
   function spy(){ticking=false;var y=headerH()+80,cur=null;
-    links.forEach(function(a){var s=document.getElementById(new URL(a.href).hash.slice(1));if(s.getBoundingClientRect().top<=y)cur=a});
+    links.forEach(function(a){var s=document.getElementById(new URL(a.href).hash.slice(1).split('/').pop());if(s.getBoundingClientRect().top<=y)cur=a});
     if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4)cur=links[links.length-1];
     links.forEach(function(a){a.classList.toggle('active',a===cur)})}
   window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(spy)}},{passive:true});spy();
