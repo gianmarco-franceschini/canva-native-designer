@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Veronica Cembrani — Psicologia cognitiva, linguaggio e metodi di studio</title>
+<meta name="description" content="Veronica Cembrani, PhD in Scienze Psicologiche e della Formazione. Docente a contratto presso il Dipartimento di Psicologia e Scienze Cognitive dell'Università di Trento: metodi di studio efficaci, psicologia del linguaggio, psicologia generale.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f7f3ec; --paper-2:#efe8dc; --ink:#1f2328; --ink-2:#4a4f57; --muted:#7a7f87;
+  --accent:#2f5d50; --accent-2:#c8693f; --line:#ddd4c4;
+  --serif:"Fraunces",Georgia,serif; --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --w:1120px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font:17px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{color:var(--accent-2)}
+.wrap{max-width:var(--w);margin:0 auto;padding:0 28px}
+
+/* nav */
+header.top{position:sticky;top:0;z-index:10;background:rgba(247,243,236,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{font-family:var(--serif);font-size:20px;font-weight:500;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+.brand span{color:var(--accent-2)}
+nav ul{display:flex;gap:26px;list-style:none}
+nav a{color:var(--ink-2);text-decoration:none;font-size:14.5px;font-weight:500}
+nav a:hover{color:var(--accent)}
+.menu-btn{display:none;background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:500 14px var(--sans);color:var(--ink)}
+
+/* hero */
+.hero{padding:96px 0 88px;border-bottom:1px solid var(--line)}
+.hero .wrap{display:grid;grid-template-columns:1.5fr 1fr;gap:64px;align-items:center}
+.eyebrow{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:22px}
+h1{font-family:var(--serif);font-weight:500;font-size:clamp(44px,6vw,76px);line-height:1.02;letter-spacing:-.025em}
+h1 em{font-style:italic;color:var(--accent)}
+.lede{font-size:20px;color:var(--ink-2);margin-top:28px;max-width:34em}
+.cta{display:flex;gap:14px;margin-top:36px;flex-wrap:wrap}
+.btn{display:inline-block;padding:13px 22px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;transition:.2s}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.primary:hover{background:#244a40;color:#fff}
+.btn.ghost{border:1px solid var(--ink);color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:var(--paper)}
+.portrait{aspect-ratio:4/5;border-radius:200px 200px 16px 16px;background:linear-gradient(160deg,var(--accent) 0%,#3f7a69 55%,var(--accent-2) 130%);display:flex;align-items:flex-end;justify-content:center;padding-bottom:40px;color:#f7f3ec;font-family:var(--serif);font-size:120px;font-weight:400;letter-spacing:-.04em;position:relative;overflow:hidden}
+.portrait small{position:absolute;top:24px;left:0;right:0;text-align:center;font:500 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+
+/* sections */
+section{padding:96px 0;border-bottom:1px solid var(--line)}
+.sec-head{display:grid;grid-template-columns:220px 1fr;gap:48px;margin-bottom:48px}
+.sec-num{font-family:var(--serif);font-size:15px;color:var(--accent-2);padding-top:12px}
+h2{font-family:var(--serif);font-weight:500;font-size:clamp(32px,4vw,46px);line-height:1.1;letter-spacing:-.02em}
+.body{display:grid;grid-template-columns:220px 1fr;gap:48px}
+.body > :first-child{grid-column:2}
+p + p{margin-top:1em}
+.prose{max-width:40em;color:var(--ink-2);font-size:18px}
+.prose strong{color:var(--ink);font-weight:600}
+
+/* topics */
+.topics{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:44px}
+.topic{background:var(--paper-2);border-radius:14px;padding:26px}
+.topic h3{font-family:var(--serif);font-weight:500;font-size:21px;margin-bottom:8px}
+.topic p{font-size:15.5px;color:var(--ink-2)}
+.topic .ico{width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-family:var(--serif);margin-bottom:18px}
+
+/* courses */
+.courses{display:grid;gap:20px}
+.course{border:1px solid var(--line);border-radius:16px;padding:32px;background:#fbf8f3;display:grid;grid-template-columns:1fr auto;gap:12px 32px}
+.course .role{font-size:12.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-2)}
+.course h3{font-family:var(--serif);font-weight:500;font-size:26px;line-height:1.2;grid-column:1}
+.course .meta{font-size:14.5px;color:var(--muted)}
+.course p{grid-column:1/-1;color:var(--ink-2);font-size:16px;max-width:52em}
+.course ul{grid-column:1/-1;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px 28px;margin-top:4px}
+.course li{font-size:15.5px;color:var(--ink-2);padding-left:22px;position:relative}
+.course li::before{content:"→";position:absolute;left:0;color:var(--accent)}
+.course .link{grid-row:1/3;grid-column:2;align-self:start;font-size:14.5px;font-weight:600;white-space:nowrap}
+.past{margin-top:40px}
+.past h4{font:600 13px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.past-row{display:flex;justify-content:space-between;gap:24px;padding:16px 0;border-top:1px solid var(--line);font-size:16px}
+.past-row span:last-child{color:var(--muted);white-space:nowrap}
+
+/* timeline */
+.timeline{list-style:none;border-left:1px solid var(--line);margin-left:6px}
+.timeline li{position:relative;padding:0 0 40px 34px}
+.timeline li::before{content:"";position:absolute;left:-6px;top:9px;width:11px;height:11px;border-radius:50%;background:var(--paper);border:2px solid var(--accent)}
+.timeline .when{font-size:13.5px;font-weight:600;color:var(--accent-2);letter-spacing:.02em}
+.timeline h3{font-family:var(--serif);font-weight:500;font-size:22px;line-height:1.25;margin:4px 0 2px}
+.timeline .where{font-size:15px;color:var(--muted);margin-bottom:8px}
+.timeline p{font-size:16px;color:var(--ink-2);max-width:46em}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+.two h3.col{font:600 13px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:24px}
+
+/* awards */
+.awards{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.award{padding:28px;border-radius:14px;background:var(--paper-2);display:flex;gap:22px}
+.award .yr{font-family:var(--serif);font-size:32px;color:var(--accent);line-height:1}
+.award h3{font-size:16.5px;font-weight:600;margin-bottom:4px}
+.award p{font-size:15px;color:var(--ink-2)}
+
+/* contact */
+.contact{background:var(--accent);color:#eef3f0;border:0}
+.contact h2{color:#fff}
+.contact .sec-num{color:#f1b896}
+.contact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.c-card{border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:26px}
+.c-card .lbl{font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;opacity:.7;margin-bottom:8px}
+.c-card a,.c-card div.v{color:#fff;font-size:18px;text-decoration:none;font-family:var(--serif)}
+.c-card a:hover{text-decoration:underline}
+
+footer{padding:32px 0;font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+@media (max-width:900px){
+  nav ul{display:none;position:absolute;top:64px;left:0;right:0;flex-direction:column;gap:0;background:var(--paper);border-bottom:1px solid var(--line);padding:8px 28px 16px}
+  nav ul.open{display:flex}
+  nav li a{display:block;padding:10px 0}
+  .menu-btn{display:block}
+  .hero{padding:56px 0}
+  .hero .wrap{grid-template-columns:1fr;gap:40px}
+  .portrait{max-width:300px;font-size:90px}
+  section{padding:64px 0}
+  .sec-head,.body{grid-template-columns:1fr;gap:8px}
+  .body > :first-child{grid-column:1}
+  .sec-head{margin-bottom:32px}
+  .topics,.awards,.contact-grid,.two{grid-template-columns:1fr}
+  .course{grid-template-columns:1fr;padding:24px}
+  .course .link{grid-row:auto;grid-column:1}
+  .course ul{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#">Veronica Cembrani<span>.</span></a>
+    <nav>
+      <button class="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+      <ul id="menu">
+        <li><a href="#chi-sono">Chi sono</a></li>
+        <li><a href="#didattica">Didattica</a></li>
+        <li><a href="#percorso">Percorso</a></li>
+        <li><a href="#riconoscimenti">Riconoscimenti</a></li>
+        <li><a href="#contatti">Contatti</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Psicologia cognitiva · Università di Trento</p>
+      <h1>Imparare a studiare, <em>con metodo</em> e con le evidenze.</h1>
+      <p class="lede">Sono Veronica Cembrani, dottore di ricerca in Scienze Psicologiche e della Formazione. Insegno al Dipartimento di Psicologia e Scienze Cognitive di Rovereto e mi occupo di metodi di studio efficaci, psicologia del linguaggio e apprendimento.</p>
+      <div class="cta">
+        <a class="btn primary" href="#didattica">Insegnamenti attuali</a>
+        <a class="btn ghost" href="#contatti">Contatti</a>
+      </div>
+    </div>
+    <div class="portrait" aria-hidden="true"><small>Spazio per la foto</small>VC</div>
+  </div>
+</div>
+
+<section id="chi-sono">
+  <div class="wrap">
+    <div class="sec-head"><div class="sec-num">01 — Chi sono</div><h2>Tra ricerca sul linguaggio e didattica universitaria</h2></div>
+    <div class="body">
+      <div class="prose">
+        <p>Mi sono formata alla <strong>Facoltà di Scienze Cognitive dell'Università di Trento</strong>, dove ho conseguito laurea e laurea specialistica con 110 e lode e, nel 2010, il <strong>dottorato di ricerca</strong> con una tesi sul riconoscimento visivo delle parole e sul modello Dual Route Cascaded. Parte del dottorato l'ho svolta al <strong>Macquarie Centre for Cognitive Science</strong> di Sydney.</p>
+        <p>Negli ultimi anni il mio lavoro si è concentrato su <strong>come studiano studentesse e studenti</strong>: prima con un assegno di ricerca dedicato ai loro metodi di studio, poi con un corso che insegna a riconoscere, usare e trasmettere strategie efficaci. Ho insegnato anche nella scuola primaria e nella formazione terziaria, un'esperienza che porto in aula ogni giorno.</p>
+      </div>
+    </div>
+    <div class="body">
+      <div class="topics">
+        <div class="topic"><div class="ico">1</div><h3>Metodi di studio</h3><p>Strategie e tecniche che favoriscono apprendimenti proficui e duraturi, basate sulle evidenze scientifiche.</p></div>
+        <div class="topic"><div class="ico">2</div><h3>Psicologia del linguaggio</h3><p>Riconoscimento visivo delle parole, lettura, rappresentazioni lessicali e semantiche.</p></div>
+        <div class="topic"><div class="ico">3</div><h3>Formazione e università</h3><p>Percorsi degli studenti, abbandono degli studi, valutazione degli interventi formativi.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="didattica">
+  <div class="wrap">
+    <div class="sec-head"><div class="sec-num">02 — Didattica</div><h2>Insegnamenti in corso</h2></div>
+    <div class="body">
+      <div>
+        <div class="courses">
+          <article class="course">
+            <div class="role">Docente</div>
+            <h3>Metodi e strategie di studio: come studiare in modo efficace</h3>
+            <div class="meta">Scienze e tecniche di psicologia cognitiva (L) · Dipartimento di Psicologia e Scienze Cognitive</div>
+            <a class="link" href="https://unitn.coursecatalogue.cineca.it/af/2026?corso=0712G&amp;annoOrdinamento=2025&amp;pds=P0007&amp;ad=150185" target="_blank" rel="noopener">Scheda del corso ↗</a>
+            <p>Il corso fornisce le conoscenze e le competenze per riconoscere, utilizzare e insegnare metodi di studio efficaci. Al termine, studentesse e studenti sapranno:</p>
+            <ul>
+              <li>conoscere le strategie e le tecniche che favoriscono un apprendimento efficace</li>
+              <li>usare in autonomia un metodo di studio adattato ai propri obiettivi</li>
+              <li>riconoscere e valutare i metodi di studio usati da altri</li>
+              <li>applicare strategie di intervento per migliorare il metodo proprio e altrui</li>
+            </ul>
+          </article>
+          <article class="course">
+            <div class="role">Esercitatrice</div>
+            <h3>Psicologia generale (MZ)</h3>
+            <div class="meta">Scienze e tecniche di psicologia cognitiva (L) · Dipartimento di Psicologia e Scienze Cognitive</div>
+            <a class="link" href="https://unitn.coursecatalogue.cineca.it/af/2026?corso=0712G&amp;annoOrdinamento=2026&amp;pds=P0007&amp;ad=150034" target="_blank" rel="noopener">Scheda del corso ↗</a>
+            <p>Introduzione ai fondamenti della psicologia generale con un approccio cognitivista e funzionalista: emozione, motivazione, percezione, apprendimento, memoria, linguaggio, pensiero, attenzione e coscienza, sempre in relazione ai dati sperimentali e con un'attitudine critica verso la disciplina.</p>
+          </article>
+        </div>
+        <div class="past">
+          <h4>Altre esperienze di insegnamento</h4>
+          <div class="past-row"><span>Psicologia del Linguaggio e della Comunicazione — Alta Formazione “Tecnico Superiore Grafico per la comunicazione multicanale”, Istituto Pavoniano Artigianelli, Trento</span><span>2022–2023</span></div>
+          <div class="past-row"><span>Insegnamento in ambito scientifico e antropologico — Scuola primaria “S. Pertini”, Sopramonte (IC Trento 6)</span><span>2020–2021</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="percorso">
+  <div class="wrap">
+    <div class="sec-head"><div class="sec-num">03 — Percorso</div><h2>Esperienze e formazione</h2></div>
+    <div class="body">
+      <div class="two">
+        <div>
+          <h3 class="col">Ricerca e lavoro</h3>
+          <ul class="timeline">
+            <li><div class="when">2021 – 2022</div><h3>Assegno di ricerca</h3><div class="where">Dipartimento di Psicologia e Scienze Cognitive, Università di Trento</div><p>Indagine sui metodi di studio delle studentesse e degli studenti dell'Università di Trento: capirli per migliorarli.</p></li>
+            <li><div class="when">2009 – 2010</div><h3>Ricerca in psicolinguistica</h3><div class="where">Macquarie Centre for Cognitive Science, Sydney</div><p>Progettazione di esperimenti psicolinguistici, analisi dei dati e preparazione dei risultati per la pubblicazione.</p></li>
+            <li><div class="when">2007</div><h3>Studio sull'abbandono degli studi</h3><div class="where">Facoltà di Scienze Cognitive, Università di Trento</div><p>Interviste e analisi statistica sulle ragioni dell'abbandono nel corso di laurea in Psicologia Cognitiva Applicata.</p></li>
+            <li><div class="when">2006 – 2007</div><h3>Tirocinio di ricerca in psicologia del linguaggio</h3><div class="where">Facoltà di Scienze Cognitive, Università di Trento</div><p>Esperimenti di decisione semantica, raccolta e analisi dei dati.</p></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="col">Formazione</h3>
+          <ul class="timeline">
+            <li><div class="when">2007 – 2010</div><h3>Dottorato in Scienze Psicologiche e della Formazione</h3><div class="where">Università di Trento</div><p>Tesi: <em>“Cascaded and thresholded processing in visual word recognition: does the Dual Route Cascaded model require a threshold?”</em></p></li>
+            <li><div class="when">2004 – 2007</div><h3>Laurea specialistica in Scienze Cognitive</h3><div class="where">Università di Trento · 110 e lode</div><p>Tesi: <em>“Comprensione delle parole: interazione tra rappresentazioni lessicali e rappresentazioni semantiche”</em>. Semestre Erasmus alla KU Leuven (2006).</p></li>
+            <li><div class="when">2001 – 2004</div><h3>Laurea in Scienze e Tecniche di Psicologia Cognitiva Applicata</h3><div class="where">Università di Trento · 110 e lode</div></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="riconoscimenti">
+  <div class="wrap">
+    <div class="sec-head"><div class="sec-num">04 — Riconoscimenti</div><h2>Premi e borse</h2></div>
+    <div class="body">
+      <div class="awards">
+        <div class="award"><div class="yr">2011</div><div><h3>Miglior tesi di dottorato</h3><p>Associazione Italiana di Psicologia, sezione di psicologia sperimentale.</p></div></div>
+        <div class="award"><div class="yr">2008</div><div><h3>Premio “Giovani Ricercatori”</h3><p>AIP, per il lavoro “Lunghezza e numero dei vicini ortografici nella lettura di nonparole”.</p></div></div>
+        <div class="award"><div class="yr">2007</div><div><h3>Borsa di dottorato</h3><p>Ammissione con borsa al 23° ciclo in Scienze Psicologiche e della Formazione, Università di Trento.</p></div></div>
+        <div class="award"><div class="yr">2006</div><div><h3>Miglior laureata</h3><p>Facoltà di Scienze Cognitive, Università di Trento, a.a. 2005-2006.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contatti" class="contact">
+  <div class="wrap">
+    <div class="sec-head"><div class="sec-num">05 — Contatti</div><h2>Scrivimi per ricevimento, tesi o informazioni sui corsi</h2></div>
+    <div class="body">
+      <div class="contact-grid">
+        <div class="c-card"><div class="lbl">Email</div><a href="mailto:veronica.cembrani@unitn.it">veronica.cembrani@unitn.it</a></div>
+        <div class="c-card"><div class="lbl">Telefono</div><a href="tel:+390464808713">0464 808713</a></div>
+        <div class="c-card"><div class="lbl">Sede</div><div class="v">Corso Bettini, 84<br>38068 Rovereto (TN)</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Veronica Cembrani</span>
+    <a href="https://webapps.unitn.it/du/it/Persona/PER0019177/Didattica" target="_blank" rel="noopener">Pagina istituzionale UniTrento ↗</a>
+  </div>
+</footer>
+
+<script>
+const b=document.querySelector('.menu-btn'),m=document.getElementById('menu');
+b.addEventListener('click',()=>{const o=m.classList.toggle('open');b.setAttribute('aria-expanded',o)});
+m.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{m.classList.remove('open');b.setAttribute('aria-expanded',false)}));
+</script>
+</body>
+</html>
