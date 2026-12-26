@@ -22,26 +22,55 @@ window.fieldError=function(f,input,msg){
   var ddBtn=document.querySelector('.dd-btn');
   var desktop=window.matchMedia('(min-width:1021px)');
 
-  function setMenu(open){
-    menu.classList.toggle('open',open);
-    btn.setAttribute('aria-expanded',open);
-    btn.setAttribute('aria-label',open?'Chiudi il menu':'Apri il menu');
+  var ddPanel=document.getElementById('dd-aree');
+  var ddT,openedByHover=false;
+  /* I menu chiusi non devono essere raggiungibili con il tasto Tab */
+  function syncMenuFocus(){
+    var closed=!desktop.matches&&!menu.classList.contains('open');
+    menu.toggleAttribute('inert',closed);
+    if(ddPanel)ddPanel.toggleAttribute('inert',closed||!dd.classList.contains('open'));
   }
   function setDd(open){
+    clearTimeout(ddT);
+    if(!open)openedByHover=false;
     dd.classList.toggle('open',open);
-    ddBtn.setAttribute('aria-expanded',open);
+    ddBtn.setAttribute('aria-expanded',String(open));
+    syncMenuFocus();
   }
+  function setMenu(open){
+    menu.classList.toggle('open',open);
+    btn.setAttribute('aria-expanded',String(open));
+    btn.setAttribute('aria-label',open?'Chiudi il menu':'Apri il menu');
+    if(!open)setDd(false);
+    syncMenuFocus();
+  }
+  syncMenuFocus();
   if(btn&&menu){
     btn.addEventListener('click',function(){setMenu(!menu.classList.contains('open'))});
-    menu.addEventListener('click',function(e){
-      if(e.target.closest('a')){setMenu(false);setDd(false);}
-    });
+    menu.addEventListener('click',function(e){if(e.target.closest('a'))setMenu(false)});
   }
   if(dd&&ddBtn){
-    ddBtn.addEventListener('click',function(e){e.stopPropagation();setDd(!dd.classList.contains('open'))});
-    var ddT;
-    dd.addEventListener('mouseenter',function(){clearTimeout(ddT);if(desktop.matches)setDd(true)});
-    dd.addEventListener('mouseleave',function(){clearTimeout(ddT);if(desktop.matches)ddT=setTimeout(function(){setDd(false)},250)});
+    ddBtn.addEventListener('click',function(e){
+      e.stopPropagation();
+      // Su computer un clic dopo il passaggio del mouse conferma l'apertura; da tastiera apre/chiude
+      if(desktop.matches&&e.detail>0&&openedByHover){openedByHover=false;setDd(true)}
+      else setDd(!dd.classList.contains('open'));
+    });
+    dd.addEventListener('mouseenter',function(){
+      clearTimeout(ddT);
+      if(desktop.matches&&!dd.classList.contains('open')){openedByHover=true;setDd(true)}
+    });
+    dd.addEventListener('mouseleave',function(){
+      clearTimeout(ddT);
+      if(desktop.matches)ddT=setTimeout(function(){
+        if(!dd.querySelector(':focus-visible'))setDd(false); // resta aperta solo se si naviga con la tastiera
+      },250);
+    });
+    dd.addEventListener('focusout',function(){
+      if(desktop.matches)setTimeout(function(){
+        if(!dd.contains(document.activeElement)&&!dd.matches(':hover'))setDd(false);
+      },0);
+    });
     document.addEventListener('click',function(e){if(!dd.contains(e.target))setDd(false)});
   }
   document.addEventListener('keydown',function(e){
@@ -63,7 +92,7 @@ window.fieldError=function(f,input,msg){
     els=els.filter(function(el){return el.getBoundingClientRect().top>window.innerHeight});
     els.forEach(function(el){
       el.classList.add('reveal');
-      if(el.matches('.card, .perk'))el.style.transitionDelay=(Array.prototype.indexOf.call(el.parentNode.children,el)%4)*80+'ms';
+      if(el.matches('.card, .perk'))el.style.transitionDelay=(Array.prototype.indexOf.call(el.parentNode.children,el)%3)*50+'ms';
     });
     var ticking=false;
     function check(){
