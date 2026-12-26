@@ -42,7 +42,7 @@
 
   // Comparsa delle sezioni durante lo scorrimento (robusta anche con scorrimento veloce e salti ai link)
   if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-    var els=[].slice.call(document.querySelectorAll('section h2, .rule, .card, .perk, .info p, .help, .first, details, form, .doc h2, .doc > p, .doc ul, .cta'));
+    var els=[].slice.call(document.querySelectorAll('.card, .perk, .first'));
     els=els.filter(function(el){return el.getBoundingClientRect().top>window.innerHeight});
     els.forEach(function(el){
       el.classList.add('reveal');

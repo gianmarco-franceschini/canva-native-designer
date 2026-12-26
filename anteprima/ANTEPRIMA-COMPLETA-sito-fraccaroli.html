@@ -19,7 +19,7 @@ a{color:inherit}
 .hero{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:110px 0 120px}
 .hero h1{color:#fff;font-size:clamp(34px,5.5vw,58px);max-width:760px;font-weight:400}
 .hero p{max-width:600px;margin-top:24px;color:#d6dbe6;font-size:20px}
-.eyebrow{font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.25em;text-transform:uppercase;color:var(--goldl);margin-bottom:18px;display:block}
+.eyebrow{font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--goldl);margin-bottom:18px;display:block}
 .btns{margin-top:38px;display:flex;gap:14px;flex-wrap:wrap}
 .btn{font-family:system-ui,sans-serif;font-size:15px;padding:14px 26px;text-decoration:none;border-radius:2px;border:1px solid #8a6a32;background:#8a6a32;color:#fff}
 .btn:hover{background:#735828}
@@ -71,8 +71,8 @@ footer a{color:#fff}
 .dd.open .chev{transform:rotate(-135deg) translateY(-1px)}
 .dd-panel{position:absolute;top:calc(100% + 12px);left:-18px;min-width:280px;background:#fff;border:1px solid var(--line);box-shadow:0 18px 40px rgba(20,33,61,.12);padding:10px 0;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .25s ease,transform .25s ease,visibility .25s}
 .dd.open .dd-panel{opacity:1;visibility:visible;transform:none}
-.dd-panel a{display:block;padding:11px 20px;text-decoration:none;color:var(--ink);transition:background .2s ease,color .2s ease,padding .2s ease}
-.dd-panel a:hover,.dd-panel a[aria-current]{background:var(--cream);color:var(--navy);padding-left:24px}
+.dd-panel a{display:block;padding:11px 20px;text-decoration:none;color:var(--ink);transition:background .2s ease,color .2s ease}
+.dd-panel a:hover,.dd-panel a[aria-current]{background:var(--cream);color:var(--navy)}
 .dd-panel a[aria-current]{border-left:2px solid var(--gold)}
 .menu-btn{display:none;width:44px;height:44px;background:none;position:relative}
 .menu-btn span{position:absolute;left:11px;right:11px;height:2px;background:var(--navy);transition:transform .3s ease,opacity .2s ease}
@@ -106,10 +106,10 @@ summary{transition:color .2s ease}summary:hover{color:var(--goldt)}
 details[open] summary{color:var(--goldt)}
 details[open] p{animation:fadeIn .35s ease}
 @keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-.hero h1,.hero p,.hero .btns,.hero .eyebrow{animation:heroIn .8s ease both}
+.hero h1,.hero p,.hero .btns,.hero .eyebrow{animation:heroIn .6s cubic-bezier(.25,1,.5,1) both}
 .hero p{animation-delay:.12s}.hero .btns{animation-delay:.24s}
-@keyframes heroIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+@keyframes heroIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.reveal{opacity:0;transform:translateY(10px);transition:opacity .5s cubic-bezier(.25,1,.5,1),transform .5s cubic-bezier(.25,1,.5,1)}
 .reveal.in{opacity:1;transform:none}
 /* ---- Tablet ---- */
 @media(min-width:761px) and (max-width:1020px){
@@ -215,6 +215,14 @@ label.fl{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:-8px;let
 @media(min-width:1021px) and (max-width:1200px){.dd-panel{left:auto;right:-18px}}
 main a{overflow-wrap:anywhere}
 
+/* Aree di attività: composizione non uniforme (prima e ultima più larghe) */
+.grid.asym{grid-template-columns:repeat(3,1fr)}
+.grid.asym .card:first-child,.grid.asym .card:last-child{grid-column:span 2}
+@media(max-width:1020px){.grid.asym{grid-template-columns:repeat(2,1fr)}.grid.asym .card:first-child,.grid.asym .card:last-child{grid-column:1/-1}}
+@media(max-width:760px){.grid.asym{grid-template-columns:1fr}.grid.asym .card:first-child,.grid.asym .card:last-child{grid-column:auto}}
+.grid.asym .card.link{display:flex;flex-direction:column}
+.grid.asym .card .more{margin-top:auto;padding-top:16px}
+
 </style></head>
 <body>
 <div style="background:#fff4d6;color:#5a4300;font:14px system-ui,sans-serif;padding:10px 16px;text-align:center;border-bottom:1px solid #e8d49a">ANTEPRIMA COMPLETA – bozza non pubblicata. Tutte le pagine sono in questo file; i moduli qui non inviano messaggi.</div>
@@ -265,7 +273,7 @@ main a{overflow-wrap:anywhere}
 
 <section id="attivita" class="alt"><div class="wrap">
 <h2>Aree di attività</h2><div class="rule"></div>
-<div class="grid g2">
+<div class="grid g2 asym">
 <a class="card link" href="#/separazione-divorzio"><h3>Separazione e divorzio</h3><p>Separazioni e divorzi consensuali o giudiziali, anche con negoziazione assistita: lo studio la aiuta a definire gli accordi su figli, casa e mantenimento.</p><span class="more">Approfondisci →</span></a>
 <a class="card link" href="#/affidamento-figli"><h3>Figli: affidamento e mantenimento</h3><p>Per genitori sposati e non sposati: affidamento, tempi con ciascun genitore, mantenimento e casa familiare, mettendo al centro l'interesse dei figli.</p><span class="more">Approfondisci →</span></a>
 <a class="card link" href="#/mediazione-familiare"><h3>Mediazione familiare</h3><p>Un percorso per ritrovare il dialogo e costruire accordi condivisi sui figli. Lo studio la orienta e la aiuta a trasformare l'intesa in un accordo valido.</p><span class="more">Approfondisci →</span></a>
@@ -678,7 +686,7 @@ window.addEventListener('hashchange',show);show();})();
 
   // Comparsa delle sezioni durante lo scorrimento (robusta anche con scorrimento veloce e salti ai link)
   if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-    var els=[].slice.call(document.querySelectorAll('section h2, .rule, .card, .perk, .info p, .help, .first, details, form, .doc h2, .doc > p, .doc ul, .cta'));
+    var els=[].slice.call(document.querySelectorAll('.card, .perk, .first'));
     els=els.filter(function(el){return el.getBoundingClientRect().top>window.innerHeight});
     els.forEach(function(el){
       el.classList.add('reveal');
