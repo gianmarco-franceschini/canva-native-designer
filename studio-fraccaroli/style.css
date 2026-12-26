@@ -210,11 +210,3 @@ label.fl{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:-8px;let
 /* Correzioni: menu a tendina sempre dentro lo schermo (1021–1200px) e indirizzi lunghi che vanno a capo */
 @media(min-width:1021px) and (max-width:1200px){.dd-panel{left:auto;right:-18px}}
 main a{overflow-wrap:anywhere}
-
-/* Aree di attività: composizione non uniforme (prima e ultima più larghe) */
-.grid.asym{grid-template-columns:repeat(3,1fr)}
-.grid.asym .card:first-child,.grid.asym .card:last-child{grid-column:span 2}
-@media(max-width:1020px){.grid.asym{grid-template-columns:repeat(2,1fr)}.grid.asym .card:first-child,.grid.asym .card:last-child{grid-column:1/-1}}
-@media(max-width:760px){.grid.asym{grid-template-columns:1fr}.grid.asym .card:first-child,.grid.asym .card:last-child{grid-column:auto}}
-.grid.asym .card.link{display:flex;flex-direction:column}
-.grid.asym .card .more{margin-top:auto;padding-top:16px}
