@@ -86,31 +86,42 @@ window.fieldError=function(f,input,msg){
 
   var y=document.getElementById('y');if(y)y.textContent=new Date().getFullYear();
 
-  // Comparsa delle sezioni durante lo scorrimento (robusta anche con scorrimento veloce e salti ai link)
+  // Comparsa delle sezioni durante lo scorrimento: parte poco prima che l'elemento entri nello schermo,
+  // gli elementi che compaiono insieme si susseguono a piccoli intervalli; scorrimento veloce e salti ai link sono gestiti
   if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
     var els=[].slice.call(document.querySelectorAll('.card, .perk, .first'));
     els=els.filter(function(el){return el.getBoundingClientRect().top>window.innerHeight});
-    els.forEach(function(el){
-      el.classList.add('reveal');
-      if(el.matches('.card, .perk'))el.style.transitionDelay=(Array.prototype.indexOf.call(el.parentNode.children,el)%3)*50+'ms';
-    });
-    var ticking=false;
-    function check(){
-      ticking=false;
-      var limit=window.innerHeight*0.94;
-      if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4)limit=1e9;
-      els=els.filter(function(el){
-        if(el.getBoundingClientRect().top<limit){el.classList.add('in');return false}
-        return true;
-      });
-      if(!els.length){window.removeEventListener('scroll',onS);window.removeEventListener('resize',onS)}
+    els.forEach(function(el){el.classList.add('reveal')});
+    function done(el){ // a comparsa finita l'elemento torna normale (le sue animazioni al passaggio del mouse restano quelle originali)
+      el.classList.remove('reveal','in','instant');el.style.transitionDelay='';
     }
-    function onS(){if(!ticking){ticking=true;requestAnimationFrame(check)}}
-    window.addEventListener('scroll',onS,{passive:true});
-    window.addEventListener('resize',onS);
-    window.addEventListener('load',check);
-    window.addEventListener('hashchange',function(){setTimeout(check,50)});
-    window.addEventListener('beforeprint',function(){els.forEach(function(el){el.classList.add('in')})});
+    function show(el,instant,delay){
+      if(el.__shown)return;el.__shown=true;
+      els=els.filter(function(x){return x!==el});
+      if(instant){el.classList.add('instant','in');done(el);return}
+      el.style.transitionDelay=delay+'ms';
+      el.classList.add('in');
+      var fin=function(ev){if(ev&&ev.target!==el)return;el.removeEventListener('transitionend',fin);done(el)};
+      el.addEventListener('transitionend',fin);
+      setTimeout(fin,1400+delay);
+    }
+    function sweep(){ // elementi già superati (salto a un link o scorrimento molto veloce): subito visibili, senza animazione
+      els.slice().forEach(function(el){if(el.getBoundingClientRect().bottom<0)show(el,true)});
+    }
+    if('IntersectionObserver' in window){
+      var io=new IntersectionObserver(function(entries){
+        var vis=entries.filter(function(e){return e.isIntersecting}).sort(function(a,b){
+          var ra=a.boundingClientRect,rb=b.boundingClientRect;return ra.top-rb.top||ra.left-rb.left});
+        vis.forEach(function(e,i){io.unobserve(e.target);show(e.target,false,Math.min(i,3)*80)});
+      },{rootMargin:'0px 0px 8% 0px',threshold:0.01});
+      els.forEach(function(el){io.observe(el)});
+      var ticking=false;
+      window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(function(){ticking=false;sweep()})}},{passive:true});
+      window.addEventListener('hashchange',function(){setTimeout(sweep,60)});
+    }else{
+      els.slice().forEach(function(el){show(el,true)});
+    }
+    window.addEventListener('beforeprint',function(){els.slice().forEach(function(el){show(el,true)})});
   }
 })();
 

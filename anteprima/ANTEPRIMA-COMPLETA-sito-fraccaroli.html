@@ -13,7 +13,7 @@ a{color:inherit}
 .site-header{position:sticky;top:0;z-index:50;background:#fff;view-transition-name:site-header;border-bottom:1px solid var(--line);transition:box-shadow .3s ease}
 .site-header.scrolled{box-shadow:0 6px 24px rgba(20,33,61,.08)}
 .hd{display:flex;align-items:center;justify-content:space-between;height:72px;gap:20px}
-.hd-call{display:none}
+
 .brand{font-size:19px;color:var(--navy);text-decoration:none;letter-spacing:.02em}
 .brand small{display:block;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--goldt);font-family:system-ui,sans-serif}
 .hero{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:84px 0 92px}
@@ -81,8 +81,6 @@ footer a{color:#fff}
 .menu-btn[aria-expanded="true"] span:nth-child(2){opacity:0}
 .menu-btn[aria-expanded="true"] span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
 @media(max-width:1020px){
- .hd-call{display:inline-flex;align-items:center;gap:7px;margin-left:auto;padding:0 14px;height:40px;border:1px solid var(--navy);color:var(--navy);font-family:system-ui,sans-serif;font-size:15px;font-weight:600;text-decoration:none}
- .hd-call:active{background:var(--navy);color:#fff}
  .menu-btn{display:block}
  .menu{position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 20px 30px rgba(20,33,61,.10);padding:8px 24px 22px;max-height:calc(100dvh - 74px);overflow:auto;opacity:0;transform:translateY(-8px);visibility:hidden;transition:opacity .25s cubic-bezier(.25,1,.5,1),transform .25s cubic-bezier(.25,1,.5,1),visibility .25s}
  .menu.open{opacity:1;transform:none;visibility:visible}
@@ -109,8 +107,9 @@ details[open] p{animation:fadeIn .35s ease}
 .hero h1,.hero p,.hero .btns,.hero .eyebrow{animation:heroIn .5s cubic-bezier(.25,1,.5,1) both}
 .hero p{animation-delay:.08s}.hero .btns{animation-delay:.16s}
 @keyframes heroIn{from{opacity:0}to{opacity:1}}
-.reveal{opacity:0;transform:translateY(10px);transition:opacity .5s cubic-bezier(.25,1,.5,1),transform .5s cubic-bezier(.25,1,.5,1)}
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .9s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1);will-change:opacity,transform}
 .reveal.in{opacity:1;transform:none}
+.reveal.instant{transition:none}
 /* ---- Tablet ---- */
 @media(min-width:761px) and (max-width:1020px){
  .wrap{padding:0 32px}
@@ -131,7 +130,7 @@ summary::-webkit-details-marker{display:none}
 summary::after{content:"";position:absolute;right:6px;top:50%;width:10px;height:10px;border-right:1.5px solid var(--goldt);border-bottom:1.5px solid var(--goldt);transform:translateY(-70%) rotate(45deg);transition:transform .3s ease}
 details[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
 
-@media print{.reveal{opacity:1!important;transform:none!important}.site-header,.menu-btn,.hd-call,form,dialog{display:none}}
+@media print{.reveal{opacity:1!important;transform:none!important}.site-header,.menu-btn,form,dialog{display:none}}
 .grid.g2{grid-template-columns:repeat(2,1fr)}
 @media(max-width:760px){.grid.g2{grid-template-columns:1fr}}
 .info a.addr{word-break:normal}
@@ -212,7 +211,6 @@ label.fl{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:-8px;let
 .hero-g{display:grid;grid-template-columns:1fr auto;gap:56px;align-items:center}
 .hero-ph{width:200px;height:200px;object-fit:cover;border-radius:50%;border:3px solid var(--gold);animation:heroIn .6s cubic-bezier(.25,1,.5,1) .12s both}
 @media(max-width:760px){.hero-g{grid-template-columns:1fr;gap:28px}.hero-ph{order:-1;width:132px;height:132px}}
-@media(max-width:360px){.hd-call span{display:none}.hd-call{padding:0 11px}}
 /* Correzioni: menu a tendina sempre dentro lo schermo (1021–1200px) e indirizzi lunghi che vanno a capo */
 @media(min-width:1021px) and (max-width:1200px){.dd-panel{left:auto;right:-18px}}
 main a{overflow-wrap:anywhere}
@@ -257,7 +255,6 @@ input,textarea,select{font-size:16px}
 <header class="site-header">
  <div class="wrap hd">
   <a class="brand" href="#/home">Avv. Barbara Fraccaroli<small>Studio Legale · Verona</small></a>
-  <a class="hd-call" href="tel:+390459690450" aria-label="Chiama lo studio al 045 9690450"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg><span>Chiama</span></a>
   <button class="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Apri il menu"><span></span><span></span><span></span></button>
   <nav id="menu" class="menu" aria-label="Menu principale">
    <a href="#/home/studio">L'avvocato</a>
@@ -769,31 +766,42 @@ window.fieldError=function(f,input,msg){
 
   var y=document.getElementById('y');if(y)y.textContent=new Date().getFullYear();
 
-  // Comparsa delle sezioni durante lo scorrimento (robusta anche con scorrimento veloce e salti ai link)
+  // Comparsa delle sezioni durante lo scorrimento: parte poco prima che l'elemento entri nello schermo,
+  // gli elementi che compaiono insieme si susseguono a piccoli intervalli; scorrimento veloce e salti ai link sono gestiti
   if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
     var els=[].slice.call(document.querySelectorAll('.card, .perk, .first'));
     els=els.filter(function(el){return el.getBoundingClientRect().top>window.innerHeight});
-    els.forEach(function(el){
-      el.classList.add('reveal');
-      if(el.matches('.card, .perk'))el.style.transitionDelay=(Array.prototype.indexOf.call(el.parentNode.children,el)%3)*50+'ms';
-    });
-    var ticking=false;
-    function check(){
-      ticking=false;
-      var limit=window.innerHeight*0.94;
-      if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4)limit=1e9;
-      els=els.filter(function(el){
-        if(el.getBoundingClientRect().top<limit){el.classList.add('in');return false}
-        return true;
-      });
-      if(!els.length){window.removeEventListener('scroll',onS);window.removeEventListener('resize',onS)}
+    els.forEach(function(el){el.classList.add('reveal')});
+    function done(el){ // a comparsa finita l'elemento torna normale (le sue animazioni al passaggio del mouse restano quelle originali)
+      el.classList.remove('reveal','in','instant');el.style.transitionDelay='';
     }
-    function onS(){if(!ticking){ticking=true;requestAnimationFrame(check)}}
-    window.addEventListener('scroll',onS,{passive:true});
-    window.addEventListener('resize',onS);
-    window.addEventListener('load',check);
-    window.addEventListener('hashchange',function(){setTimeout(check,50)});
-    window.addEventListener('beforeprint',function(){els.forEach(function(el){el.classList.add('in')})});
+    function show(el,instant,delay){
+      if(el.__shown)return;el.__shown=true;
+      els=els.filter(function(x){return x!==el});
+      if(instant){el.classList.add('instant','in');done(el);return}
+      el.style.transitionDelay=delay+'ms';
+      el.classList.add('in');
+      var fin=function(ev){if(ev&&ev.target!==el)return;el.removeEventListener('transitionend',fin);done(el)};
+      el.addEventListener('transitionend',fin);
+      setTimeout(fin,1400+delay);
+    }
+    function sweep(){ // elementi già superati (salto a un link o scorrimento molto veloce): subito visibili, senza animazione
+      els.slice().forEach(function(el){if(el.getBoundingClientRect().bottom<0)show(el,true)});
+    }
+    if('IntersectionObserver' in window){
+      var io=new IntersectionObserver(function(entries){
+        var vis=entries.filter(function(e){return e.isIntersecting}).sort(function(a,b){
+          var ra=a.boundingClientRect,rb=b.boundingClientRect;return ra.top-rb.top||ra.left-rb.left});
+        vis.forEach(function(e,i){io.unobserve(e.target);show(e.target,false,Math.min(i,3)*80)});
+      },{rootMargin:'0px 0px 8% 0px',threshold:0.01});
+      els.forEach(function(el){io.observe(el)});
+      var ticking=false;
+      window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(function(){ticking=false;sweep()})}},{passive:true});
+      window.addEventListener('hashchange',function(){setTimeout(sweep,60)});
+    }else{
+      els.slice().forEach(function(el){show(el,true)});
+    }
+    window.addEventListener('beforeprint',function(){els.slice().forEach(function(el){show(el,true)})});
   }
 })();
 

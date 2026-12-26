@@ -63,7 +63,7 @@ I moduli (contatto e richiesta di appuntamento) inviano le email da `noreply@avv
 
 - [ ] Il sito si apre da computer e da telefono, con il lucchetto.
 - [ ] Il menu in alto (**L'avvocato · Aree di attività · Contatti**) porta alle sezioni con uno scorrimento morbido; su telefono il menu si apre con l'icona ☰ e si chiude dopo la scelta.
-- [ ] Dal cellulare e dal tablet, in alto accanto al menu c'è il pulsante **"Chiama"** (su schermi molto piccoli solo l'icona del telefono): toccandolo parte la chiamata allo studio. Sul computer non compare: il numero resta in Contatti e in fondo a ogni pagina.
+- [ ] In alto, accanto al nome dello studio, c'è solo il menu (su telefono e tablet l'icona ☰): non ci sono pulsanti per chiamare. Il numero di telefono si trova nella sezione Contatti e in fondo a ogni pagina.
 - [ ] Nelle quattro pagine di approfondimento c'è, sotto l'introduzione, il riquadro **"In questa pagina"**: ogni voce porta alla sezione giusta. A circa metà pagina c'è il riquadro **"Vuole approfondire la sua situazione?"** con il pulsante dell'appuntamento (si apre la finestra con l'argomento già scelto).
 - [ ] Nei moduli (Contatti e finestra dell'appuntamento), se un campo manca o è sbagliato (nome, recapito, email, privacy) il messaggio compare **subito sotto il campo**, in rosso, e il cursore si sposta lì. Con la tastiera (tasto Tab) ogni elemento mostra una cornice visibile.
 - [ ] Dal cellulare, toccando il numero (sezione Contatti, fondo pagina, numero nel piè di pagina) parte la chiamata allo studio.
