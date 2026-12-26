@@ -43,7 +43,7 @@ label.chk{font-size:13px;color:var(--mute);display:flex;gap:10px;align-items:fle
 label.chk input{width:auto;margin-top:3px}
 button{cursor:pointer;border:0}
 button:disabled{opacity:.6;cursor:wait}
-:focus-visible{outline:2px solid #8a6a32;outline-offset:2px}
+:focus-visible{outline:3px solid #8a6a32;outline-offset:3px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .skip{position:absolute;left:-9999px;top:0;background:#fff;padding:10px 14px;z-index:20}.skip:focus{left:10px}
 details{border-bottom:1px solid var(--line);padding:18px 0}
@@ -89,7 +89,7 @@ footer a{color:#fff}
  .menu>a:not(.tel),.dd-btn{padding:15px 0;border-bottom:1px solid var(--line);font-size:16px;width:100%;text-align:left}
  .menu>a:not(.tel)::after,.dd-btn::after{display:none}
  .dd-btn{justify-content:space-between}
- .dd-panel{position:static;min-width:0;border:0;box-shadow:none;padding:0;transform:none;opacity:1;visibility:visible;max-height:0;overflow:hidden;transition:max-height .35s ease}
+ .dd-panel{position:static;min-width:0;border:0;box-shadow:none;padding:0;transform:none;opacity:1;visibility:hidden;max-height:0;overflow:hidden;transition:max-height .35s ease}
  .dd.open .dd-panel{max-height:300px}
  .dd-panel a{padding:13px 16px;font-size:15px;border-bottom:1px solid var(--line)}
 }
@@ -234,6 +234,18 @@ main a{overflow-wrap:anywhere}
 .midcta .btns{margin-top:16px;align-items:center}
 @media(pointer:coarse){.toc li{padding:0}.toc a{display:inline-block;padding:10px 0}}
 
+/* ---- Accessibilità: errori accanto al campo, tastiera, menu ---- */
+[hidden]{display:none!important}
+input,textarea,select{font-size:16px}
+.hero a:focus-visible,footer a:focus-visible,.cta a:focus-visible{outline-color:var(--goldl)}
+.field-error{font:14px/1.5 system-ui,sans-serif;color:#942727;margin:0}
+.appt-f>.field-error{margin-top:-6px}
+[aria-invalid="true"]{border-color:#942727!important}
+.dd-panel::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px}
+.dd-btn[aria-current="true"]{color:var(--navy)}
+@media(max-width:1020px){.dd-panel::before{display:none}.dd.open .dd-panel{max-height:none;visibility:visible}.menu.open{max-height:calc(100dvh - 74px)}}
+.menu-btn{flex-shrink:0}
+
 </style></head>
 <body>
 <div style="background:#fff4d6;color:#5a4300;font:14px system-ui,sans-serif;padding:10px 16px;text-align:center;border-bottom:1px solid #e8d49a">ANTEPRIMA COMPLETA – bozza non pubblicata. Tutte le pagine sono in questo file; i moduli qui non inviano messaggi.</div>
@@ -334,7 +346,7 @@ main a{overflow-wrap:anywhere}
   <nav class="crumbs" aria-label="Percorso"><a href="#/home">Home</a> › Separazione e divorzio</nav>
   <h1 style="font-size:clamp(32px,5vw,46px);margin-bottom:20px">Separazione e divorzio a Verona</h1>
   <p class="lead">Separarsi è una decisione che tocca affetti, figli e patrimonio. L'Avv. Barbara Fraccaroli assiste a Verona chi affronta una separazione o un divorzio, aiutandolo a capire le possibili strade e a scegliere quella più adatta.</p>
-  <nav class="toc" aria-label="In questa pagina"><b>In questa pagina</b><ul><li><a href="#separazione-consensuale-o-giudiziale">Separazione consensuale o giudiziale</a></li><li><a href="#le-strade-per-separarsi-o-divorziare">Le strade per separarsi o divorziare</a></li><li><a href="#dopo-la-separazione-il-divorzio">Dopo la separazione: il divorzio</a></li><li><a href="#cosa-si-stabilisce">Cosa si stabilisce</a></li><li><a href="#come-lavora-lo-studio">Come lavora lo studio</a></li><li><a href="#domande-frequenti">Domande frequenti</a></li></ul></nav>
+  <nav class="toc" aria-label="In questa pagina"><b>In questa pagina</b><ul><li><a href="#/separazione-divorzio/separazione-consensuale-o-giudiziale">Separazione consensuale o giudiziale</a></li><li><a href="#/separazione-divorzio/le-strade-per-separarsi-o-divorziare">Le strade per separarsi o divorziare</a></li><li><a href="#/separazione-divorzio/dopo-la-separazione-il-divorzio">Dopo la separazione: il divorzio</a></li><li><a href="#/separazione-divorzio/cosa-si-stabilisce">Cosa si stabilisce</a></li><li><a href="#/separazione-divorzio/come-lavora-lo-studio">Come lavora lo studio</a></li><li><a href="#/separazione-divorzio/domande-frequenti">Domande frequenti</a></li></ul></nav>
   <aside class="help" aria-labelledby="help-t">
    <h2 id="help-t">Quando può aiutarla lo studio</h2>
    <ul>
@@ -359,7 +371,7 @@ main a{overflow-wrap:anywhere}
   <h2 id="dopo-la-separazione-il-divorzio">Dopo la separazione: il divorzio</h2>
   <p>Il divorzio può essere chiesto dopo <strong>sei mesi</strong> dalla separazione consensuale e dopo <strong>dodici mesi</strong> da quella giudiziale, con le decorrenze previste dalla legge (L. 55/2015). Il divorzio scioglie il matrimonio civile o ne fa cessare gli effetti civili, se celebrato con rito religioso.</p>
 
-  <div class="midcta"><p><b>Vuole approfondire la sua situazione?</b> Può richiedere un primo colloquio con lo studio.</p><div class="btns"><a class="btn" href="#/home/contatti" data-appt data-area="Separazione o divorzio">Richiedi un appuntamento</a><a class="hero-call dark" href="tel:+390459690450" aria-label="Chiama lo studio al 045 9690450">Chiami lo studio: 045 9690450</a></div></div>
+  <div class="midcta"><p><b>Vuole approfondire la sua situazione?</b> Può richiedere un primo colloquio con lo studio. Lo studio la ricontatterà per fissare l’appuntamento.</p><div class="btns"><a class="btn" href="#/home/contatti" data-appt data-area="Separazione o divorzio">Richiedi un appuntamento</a><a class="hero-call dark" href="tel:+390459690450" aria-label="Chiama lo studio al 045 9690450">Chiami lo studio: 045 9690450</a></div></div>
   <h2 id="cosa-si-stabilisce">Cosa si stabilisce</h2>
   <ul>
    <li><strong>Figli:</strong> affidamento, collocamento, tempi di frequentazione e mantenimento (vedi <a href="#/affidamento-figli">affidamento dei figli</a>).</li>
@@ -389,7 +401,7 @@ main a{overflow-wrap:anywhere}
   <nav class="crumbs" aria-label="Percorso"><a href="#/home">Home</a> › Affidamento e mantenimento dei figli</nav>
   <h1 style="font-size:clamp(32px,5vw,46px);margin-bottom:20px">Affidamento e mantenimento dei figli a Verona</h1>
   <p class="lead">Quando una coppia si separa, la priorità sono i figli. L'Avv. Barbara Fraccaroli assiste a Verona genitori sposati e non sposati nelle questioni di affidamento, collocamento, frequentazione e mantenimento, mettendo al centro l'interesse del minore.</p>
-  <nav class="toc" aria-label="In questa pagina"><b>In questa pagina</b><ul><li><a href="#affidamento-condiviso-la-regola">Affidamento condiviso: la regola</a></li><li><a href="#collocamento-e-tempi-di-frequentazione">Collocamento e tempi di frequentazione</a></li><li><a href="#quando-si-arriva-all-affidamento-esclusivo">Quando si arriva all&#x27;affidamento esclusivo</a></li><li><a href="#il-mantenimento-dei-figli">Il mantenimento dei figli</a></li><li><a href="#l-ascolto-del-minore">L&#x27;ascolto del minore</a></li><li><a href="#se-le-condizioni-cambiano">Se le condizioni cambiano</a></li><li><a href="#come-lavora-lo-studio">Come lavora lo studio</a></li><li><a href="#domande-frequenti">Domande frequenti</a></li></ul></nav>
+  <nav class="toc" aria-label="In questa pagina"><b>In questa pagina</b><ul><li><a href="#/affidamento-figli/affidamento-condiviso-la-regola">Affidamento condiviso: la regola</a></li><li><a href="#/affidamento-figli/collocamento-e-tempi-di-frequentazione">Collocamento e tempi di frequentazione</a></li><li><a href="#/affidamento-figli/quando-si-arriva-all-affidamento-esclusivo">Quando si arriva all&#x27;affidamento esclusivo</a></li><li><a href="#/affidamento-figli/il-mantenimento-dei-figli">Il mantenimento dei figli</a></li><li><a href="#/affidamento-figli/l-ascolto-del-minore">L&#x27;ascolto del minore</a></li><li><a href="#/affidamento-figli/se-le-condizioni-cambiano">Se le condizioni cambiano</a></li><li><a href="#/affidamento-figli/come-lavora-lo-studio">Come lavora lo studio</a></li><li><a href="#/affidamento-figli/domande-frequenti">Domande frequenti</a></li></ul></nav>
   <aside class="help" aria-labelledby="help-t">
    <h2 id="help-t">Quando può aiutarla lo studio</h2>
    <ul>
@@ -409,7 +421,7 @@ main a{overflow-wrap:anywhere}
   <h2 id="quando-si-arriva-all-affidamento-esclusivo">Quando si arriva all'affidamento esclusivo</h2>
   <p>Il giudice può disporre l'<strong>affidamento esclusivo</strong> a un solo genitore quando l'affidamento all'altro sarebbe contrario all'interesse del minore (art. 337-quater c.c.). È una soluzione eccezionale, che va motivata con elementi concreti.</p>
 
-  <div class="midcta"><p><b>Vuole approfondire la sua situazione?</b> Può richiedere un primo colloquio con lo studio.</p><div class="btns"><a class="btn" href="#/home/contatti" data-appt data-area="Affidamento e mantenimento dei figli">Richiedi un appuntamento</a><a class="hero-call dark" href="tel:+390459690450" aria-label="Chiama lo studio al 045 9690450">Chiami lo studio: 045 9690450</a></div></div>
+  <div class="midcta"><p><b>Vuole approfondire la sua situazione?</b> Può richiedere un primo colloquio con lo studio. Lo studio la ricontatterà per fissare l’appuntamento.</p><div class="btns"><a class="btn" href="#/home/contatti" data-appt data-area="Affidamento e mantenimento dei figli">Richiedi un appuntamento</a><a class="hero-call dark" href="tel:+390459690450" aria-label="Chiama lo studio al 045 9690450">Chiami lo studio: 045 9690450</a></div></div>
   <h2 id="il-mantenimento-dei-figli">Il mantenimento dei figli</h2>
   <p>Ciascun genitore contribuisce al mantenimento in proporzione al proprio reddito. Il giudice stabilisce, se necessario, un <strong>assegno periodico</strong>, tenendo conto delle esigenze del figlio, del tenore di vita goduto in famiglia, dei tempi di permanenza presso ciascun genitore e delle risorse economiche di entrambi. Le <strong>spese straordinarie</strong> (mediche, scolastiche, sportive) vengono di solito ripartite in percentuale.</p>
   <p>Il mantenimento può proseguire anche dopo la maggiore età, finché il figlio non è economicamente indipendente senza sua colpa (art. 337-septies c.c.).</p>
@@ -440,7 +452,7 @@ main a{overflow-wrap:anywhere}
   <nav class="crumbs" aria-label="Percorso"><a href="#/home">Home</a> › Mediazione familiare</nav>
   <h1 style="font-size:clamp(32px,5vw,46px);margin-bottom:20px">Mediazione familiare a Verona</h1>
   <p class="lead">Una separazione non deve necessariamente trasformarsi in un conflitto. La mediazione familiare aiuta i genitori a ritrovare un dialogo e a costruire accordi condivisi sui figli. Di seguito come funziona e come si collega all'assistenza legale.</p>
-  <nav class="toc" aria-label="In questa pagina"><b>In questa pagina</b><ul><li><a href="#che-cos-e-la-mediazione-familiare">Che cos&#x27;è la mediazione familiare</a></li><li><a href="#di-cosa-si-parla">Di cosa si parla</a></li><li><a href="#come-si-svolge">Come si svolge</a></li><li><a href="#mediazione-familiare-e-procedimento-in-tribunale">Mediazione familiare e procedimento in Tribunale</a></li><li><a href="#il-ruolo-dell-avvocato">Il ruolo dell&#x27;avvocato</a></li><li><a href="#domande-frequenti">Domande frequenti</a></li></ul></nav>
+  <nav class="toc" aria-label="In questa pagina"><b>In questa pagina</b><ul><li><a href="#/mediazione-familiare/che-cos-e-la-mediazione-familiare">Che cos&#x27;è la mediazione familiare</a></li><li><a href="#/mediazione-familiare/di-cosa-si-parla">Di cosa si parla</a></li><li><a href="#/mediazione-familiare/come-si-svolge">Come si svolge</a></li><li><a href="#/mediazione-familiare/mediazione-familiare-e-procedimento-in-tribunale">Mediazione familiare e procedimento in Tribunale</a></li><li><a href="#/mediazione-familiare/il-ruolo-dell-avvocato">Il ruolo dell&#x27;avvocato</a></li><li><a href="#/mediazione-familiare/domande-frequenti">Domande frequenti</a></li></ul></nav>
   <aside class="help" aria-labelledby="help-t">
    <h2 id="help-t">Quando può aiutarla lo studio</h2>
    <ul>
@@ -465,7 +477,7 @@ main a{overflow-wrap:anywhere}
   <h2 id="come-si-svolge">Come si svolge</h2>
   <p>Il percorso prevede in genere alcuni incontri, con cadenza concordata. Si parte da un colloquio informativo in cui il mediatore spiega regole e finalità; se entrambi scelgono di proseguire, si lavora sui temi da affrontare. Quanto emerge negli incontri resta riservato. Il percorso può interrompersi in qualsiasi momento, per scelta di una delle parti o del mediatore.</p>
 
-  <div class="midcta"><p><b>Vuole approfondire la sua situazione?</b> Può richiedere un primo colloquio con lo studio.</p><div class="btns"><a class="btn" href="#/home/contatti" data-appt data-area="Mediazione familiare">Richiedi un appuntamento</a><a class="hero-call dark" href="tel:+390459690450" aria-label="Chiama lo studio al 045 9690450">Chiami lo studio: 045 9690450</a></div></div>
+  <div class="midcta"><p><b>Vuole approfondire la sua situazione?</b> Può richiedere un primo colloquio con lo studio. Lo studio la ricontatterà per fissare l’appuntamento.</p><div class="btns"><a class="btn" href="#/home/contatti" data-appt data-area="Mediazione familiare">Richiedi un appuntamento</a><a class="hero-call dark" href="tel:+390459690450" aria-label="Chiama lo studio al 045 9690450">Chiami lo studio: 045 9690450</a></div></div>
   <h2 id="mediazione-familiare-e-procedimento-in-tribunale">Mediazione familiare e procedimento in Tribunale</h2>
   <p>Con la riforma del processo di famiglia, le parti ricevono informazioni sulla possibilità di ricorrere alla mediazione familiare e il giudice può invitarle a rivolgersi a un mediatore, se lo ritiene utile. La mediazione resta comunque una <strong>scelta volontaria</strong> e non sostituisce il procedimento.</p>
   <p>La mediazione <strong>non è adatta</strong> quando ci sono situazioni di violenza o abuso: in questi casi la legge esclude che il giudice inviti le parti a un percorso di mediazione.</p>
@@ -491,7 +503,7 @@ main a{overflow-wrap:anywhere}
   <nav class="crumbs" aria-label="Percorso"><a href="#/home">Home</a> › Amministrazione di sostegno</nav>
   <h1 style="font-size:clamp(32px,5vw,46px);margin-bottom:20px">Amministrazione di sostegno a Verona</h1>
   <p class="lead">Quando una persona cara non riesce più a gestire da sola i propri interessi, per malattia, età o disabilità, l'amministrazione di sostegno permette di aiutarla senza toglierle l'autonomia. L'Avv. Barbara Fraccaroli assiste le famiglie di Verona e provincia, dalla richiesta al Giudice Tutelare alla gestione successiva.</p>
-  <nav class="toc" aria-label="In questa pagina"><b>In questa pagina</b><ul><li><a href="#che-cos-e-l-amministrazione-di-sostegno">Che cos&#x27;è l&#x27;amministrazione di sostegno</a></li><li><a href="#chi-puo-chiederla">Chi può chiederla</a></li><li><a href="#come-funziona-il-procedimento">Come funziona il procedimento</a></li><li><a href="#chi-puo-essere-nominato">Chi può essere nominato</a></li><li><a href="#cosa-fa-l-amministratore-di-sostegno">Cosa fa l&#x27;amministratore di sostegno</a></li><li><a href="#come-lavora-lo-studio">Come lavora lo studio</a></li><li><a href="#domande-frequenti">Domande frequenti</a></li></ul></nav>
+  <nav class="toc" aria-label="In questa pagina"><b>In questa pagina</b><ul><li><a href="#/amministrazione-di-sostegno/che-cos-e-l-amministrazione-di-sostegno">Che cos&#x27;è l&#x27;amministrazione di sostegno</a></li><li><a href="#/amministrazione-di-sostegno/chi-puo-chiederla">Chi può chiederla</a></li><li><a href="#/amministrazione-di-sostegno/come-funziona-il-procedimento">Come funziona il procedimento</a></li><li><a href="#/amministrazione-di-sostegno/chi-puo-essere-nominato">Chi può essere nominato</a></li><li><a href="#/amministrazione-di-sostegno/cosa-fa-l-amministratore-di-sostegno">Cosa fa l&#x27;amministratore di sostegno</a></li><li><a href="#/amministrazione-di-sostegno/come-lavora-lo-studio">Come lavora lo studio</a></li><li><a href="#/amministrazione-di-sostegno/domande-frequenti">Domande frequenti</a></li></ul></nav>
   <aside class="help" aria-labelledby="help-t">
    <h2 id="help-t">Quando può aiutarla lo studio</h2>
    <ul>
@@ -521,7 +533,7 @@ main a{overflow-wrap:anywhere}
   <h3>Il decreto di nomina</h3>
   <p>Il giudice decide con decreto, che la legge prevede sia emesso entro sessanta giorni dalla richiesta. Il decreto indica chi è l'amministratore, quali atti può compiere in nome e per conto del beneficiario, quali il beneficiario può compiere solo con la sua assistenza, e ogni quanto l'amministratore deve riferire al giudice. Nei casi urgenti il giudice può nominare un amministratore provvisorio (art. 405 c.c.).</p>
 
-  <div class="midcta"><p><b>Vuole approfondire la sua situazione?</b> Può richiedere un primo colloquio con lo studio.</p><div class="btns"><a class="btn" href="#/home/contatti" data-appt data-area="Amministrazione di sostegno">Richiedi un appuntamento</a><a class="hero-call dark" href="tel:+390459690450" aria-label="Chiama lo studio al 045 9690450">Chiami lo studio: 045 9690450</a></div></div>
+  <div class="midcta"><p><b>Vuole approfondire la sua situazione?</b> Può richiedere un primo colloquio con lo studio. Lo studio la ricontatterà per fissare l’appuntamento.</p><div class="btns"><a class="btn" href="#/home/contatti" data-appt data-area="Amministrazione di sostegno">Richiedi un appuntamento</a><a class="hero-call dark" href="tel:+390459690450" aria-label="Chiama lo studio al 045 9690450">Chiami lo studio: 045 9690450</a></div></div>
   <h2 id="chi-puo-essere-nominato">Chi può essere nominato</h2>
   <p>La scelta è fatta avendo riguardo esclusivamente alla cura e agli interessi del beneficiario. La persona può <strong>designare in anticipo</strong> il proprio amministratore, anche in previsione di una futura incapacità, con atto pubblico o scrittura privata autenticata. In mancanza, il giudice sceglie preferibilmente tra il coniuge non separato, la persona stabilmente convivente, i genitori, i figli, i fratelli o le sorelle e i parenti entro il quarto grado (art. 408 c.c.).</p>
 
@@ -651,10 +663,12 @@ window.addEventListener('hashchange',show);show();})();
  if(q==='errore')e.textContent='Invio non riuscito. Chiami lo studio al 045 9690450.';
  f.addEventListener('submit',function(ev){
   ev.preventDefault();
-  if(!f.nome.value.trim()){e.textContent='Indichi nome e cognome.';f.nome.focus();return}
-  if(!f.telefono.value.trim()&&!f.email.value.trim()){e.textContent='Indichi almeno un recapito: telefono oppure email.';f.telefono.focus();return}
-  if(f.email.value.trim()&&!f.email.checkValidity()){e.textContent='L\'indirizzo email non sembra corretto.';f.email.focus();return}
-  if(!f.privacy.checked){e.textContent='Confermi di aver letto l\'informativa privacy.';f.privacy.focus();return}
+  e.textContent='';
+  if(!f.nome.value.trim()){fieldError(f,f.nome,'Indichi nome e cognome.');return}
+  if(!f.telefono.value.trim()&&!f.email.value.trim()){fieldError(f,f.telefono,'Indichi almeno un recapito: telefono oppure email.');return}
+  if(f.email.value.trim()&&!f.email.checkValidity()){fieldError(f,f.email,'L\'indirizzo email non sembra corretto.');return}
+  if(!f.privacy.checked){fieldError(f,f.privacy,'Confermi di aver letto l\'informativa privacy.');return}
+  clearFieldErrors(f);
   var b=f.querySelector('button');b.disabled=true;e.textContent='Invio in corso…';
   fetch(f.action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}})
   .then(function(r){if(!r.headers.get('content-type')||r.headers.get('content-type').indexOf('json')<0)throw 0;return r.json()}).then(function(d){e.textContent=d.message;if(d.ok)f.reset();b.disabled=false})
@@ -662,7 +676,23 @@ window.addEventListener('hashchange',show);show();})();
  });
 })();
 </script>
-<script>(function(){
+<script>/* Errori dei moduli accanto al campo (letti anche dagli screen reader) */
+window.clearFieldErrors=function(f){
+  [].forEach.call(f.querySelectorAll('.field-error'),function(p){p.parentNode.removeChild(p)});
+  [].forEach.call(f.querySelectorAll('[aria-invalid]'),function(i){i.removeAttribute('aria-invalid');i.removeAttribute('aria-describedby')});
+};
+window.fieldError=function(f,input,msg){
+  window.clearFieldErrors(f);
+  var a=input.closest('label')||input;
+  if(a.parentNode.classList.contains('appt-2'))a=a.parentNode;
+  var p=document.createElement('p');p.className='field-error';p.setAttribute('role','alert');
+  p.id=(f.id||'ap')+'-err-'+input.name;p.textContent=msg;
+  a.parentNode.insertBefore(p,a.nextSibling);
+  input.setAttribute('aria-invalid','true');input.setAttribute('aria-describedby',p.id);
+  input.focus();
+};
+
+(function(){
   var header=document.querySelector('.site-header');
   var btn=document.querySelector('.menu-btn');
   var menu=document.getElementById('menu');
@@ -762,7 +792,7 @@ window.addEventListener('hashchange',show);show();})();
   '</form>';
   document.body.appendChild(d);
   var f=d.querySelector('form'),e=d.querySelector('.appt-esito'),last;
-  function open(ev){ev.preventDefault();last=this;f.t.value=Math.floor(Date.now()/1000);e.textContent='';
+  function open(ev){ev.preventDefault();last=this;f.t.value=Math.floor(Date.now()/1000);e.textContent='';clearFieldErrors(f);
     var m=document.getElementById('menu');if(m&&m.classList.contains('open')){var mb=document.querySelector('.menu-btn');if(mb)mb.click()}
     var a=this.getAttribute('data-area');f.area.value=a||'';
     d.showModal();document.documentElement.classList.add('noscroll');setTimeout(function(){f.nome.focus()},50)}
@@ -775,10 +805,12 @@ window.addEventListener('hashchange',show);show();})();
   f.addEventListener('submit',function(ev){
     ev.preventDefault();
     var tel=f.telefono.value.trim(),em=f.email.value.trim();
-    if(!f.nome.value.trim()){e.textContent='Indichi nome e cognome.';f.nome.focus();return}
-    if(!tel&&!em){e.textContent='Indichi almeno un recapito: telefono oppure email.';f.telefono.focus();return}
-    if(em&&!f.email.checkValidity()){e.textContent='L\'indirizzo email non sembra corretto.';f.email.focus();return}
-    if(!f.privacy.checked){e.textContent='Confermi di aver letto l\'informativa privacy.';f.privacy.focus();return}
+    e.textContent='';
+    if(!f.nome.value.trim()){fieldError(f,f.nome,'Indichi nome e cognome.');return}
+    if(!tel&&!em){fieldError(f,f.telefono,'Indichi almeno un recapito: telefono oppure email.');return}
+    if(em&&!f.email.checkValidity()){fieldError(f,f.email,'L\'indirizzo email non sembra corretto.');return}
+    if(!f.privacy.checked){fieldError(f,f.privacy,'Confermi di aver letto l\'informativa privacy.');return}
+    clearFieldErrors(f);
     var b=f.querySelector('button[type=submit]');b.disabled=true;e.textContent='Invio in corso…';
     fetch(action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}})
     .then(function(r){if((r.headers.get('content-type')||'').indexOf('json')<0)throw 0;return r.json()})

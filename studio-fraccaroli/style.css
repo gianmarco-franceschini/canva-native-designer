@@ -39,7 +39,7 @@ label.chk{font-size:13px;color:var(--mute);display:flex;gap:10px;align-items:fle
 label.chk input{width:auto;margin-top:3px}
 button{cursor:pointer;border:0}
 button:disabled{opacity:.6;cursor:wait}
-:focus-visible{outline:2px solid #8a6a32;outline-offset:2px}
+:focus-visible{outline:3px solid #8a6a32;outline-offset:3px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .skip{position:absolute;left:-9999px;top:0;background:#fff;padding:10px 14px;z-index:20}.skip:focus{left:10px}
 details{border-bottom:1px solid var(--line);padding:18px 0}
@@ -85,7 +85,7 @@ footer a{color:#fff}
  .menu>a:not(.tel),.dd-btn{padding:15px 0;border-bottom:1px solid var(--line);font-size:16px;width:100%;text-align:left}
  .menu>a:not(.tel)::after,.dd-btn::after{display:none}
  .dd-btn{justify-content:space-between}
- .dd-panel{position:static;min-width:0;border:0;box-shadow:none;padding:0;transform:none;opacity:1;visibility:visible;max-height:0;overflow:hidden;transition:max-height .35s ease}
+ .dd-panel{position:static;min-width:0;border:0;box-shadow:none;padding:0;transform:none;opacity:1;visibility:hidden;max-height:0;overflow:hidden;transition:max-height .35s ease}
  .dd.open .dd-panel{max-height:300px}
  .dd-panel a{padding:13px 16px;font-size:15px;border-bottom:1px solid var(--line)}
 }
@@ -229,3 +229,15 @@ main a{overflow-wrap:anywhere}
 .midcta p{margin:0 0 4px;font-size:17px}
 .midcta .btns{margin-top:16px;align-items:center}
 @media(pointer:coarse){.toc li{padding:0}.toc a{display:inline-block;padding:10px 0}}
+
+/* ---- Accessibilità: errori accanto al campo, tastiera, menu ---- */
+[hidden]{display:none!important}
+input,textarea,select{font-size:16px}
+.hero a:focus-visible,footer a:focus-visible,.cta a:focus-visible{outline-color:var(--goldl)}
+.field-error{font:14px/1.5 system-ui,sans-serif;color:#942727;margin:0}
+.appt-f>.field-error{margin-top:-6px}
+[aria-invalid="true"]{border-color:#942727!important}
+.dd-panel::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px}
+.dd-btn[aria-current="true"]{color:var(--navy)}
+@media(max-width:1020px){.dd-panel::before{display:none}.dd.open .dd-panel{max-height:none;visibility:visible}.menu.open{max-height:calc(100dvh - 74px)}}
+.menu-btn{flex-shrink:0}

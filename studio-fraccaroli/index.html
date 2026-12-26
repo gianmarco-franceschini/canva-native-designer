@@ -23,6 +23,7 @@
 {"@context":"https://schema.org","@type":"LegalService","name":"Avv. Barbara Fraccaroli – Studio Legale","url":"https://avv.barbarafraccaroli.it/","image":"https://avv.barbarafraccaroli.it/foto-barbara-fraccaroli.jpg","telephone":"+39 045 9690450","email":"avv.barbarafraccaroli@gmail.com","vatID":"IT03226640237","address":{"@type":"PostalAddress","streetAddress":"Rigaste San Zeno, 25","postalCode":"37123","addressLocality":"Verona","addressRegion":"VR","addressCountry":"IT"},"geo":{"@type":"GeoCoordinates","latitude":45.44064,"longitude":10.98401},"areaServed":"Verona","knowsAbout":["Diritto di famiglia","Diritto minorile","Separazione","Divorzio","Affidamento dei figli","Mediazione familiare","Amministrazione di sostegno"],"founder":{"@type":"Person","name":"Barbara Fraccaroli","jobTitle":"Avvocato","alumniOf":"Università degli Studi di Modena e Reggio Emilia"}}
 </script>
 <link rel="stylesheet" href="style.css">
+<noscript><style>.menu-btn,.dd-btn{display:none}.dd-panel{position:static;opacity:1;visibility:visible;transform:none;max-height:none;overflow:visible;border:0;box-shadow:none}.site-header{position:static}@media(max-width:1020px){.hd{height:auto;min-height:72px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}.menu{position:static;visibility:visible;max-height:none;overflow:visible;width:100%;padding:8px 0;box-shadow:none}}@media(min-width:1021px){.hd{height:auto;min-height:72px;padding-top:12px;padding-bottom:12px}.menu{align-items:flex-start}}</style></noscript>
 </head>
 <body>
 <a class="skip" href="#main">Vai al contenuto</a>
@@ -153,10 +154,12 @@
  if(q==='errore')e.textContent='Invio non riuscito. Chiami lo studio al 045 9690450.';
  f.addEventListener('submit',function(ev){
   ev.preventDefault();
-  if(!f.nome.value.trim()){e.textContent='Indichi nome e cognome.';f.nome.focus();return}
-  if(!f.telefono.value.trim()&&!f.email.value.trim()){e.textContent='Indichi almeno un recapito: telefono oppure email.';f.telefono.focus();return}
-  if(f.email.value.trim()&&!f.email.checkValidity()){e.textContent='L\'indirizzo email non sembra corretto.';f.email.focus();return}
-  if(!f.privacy.checked){e.textContent='Confermi di aver letto l\'informativa privacy.';f.privacy.focus();return}
+  e.textContent='';
+  if(!f.nome.value.trim()){fieldError(f,f.nome,'Indichi nome e cognome.');return}
+  if(!f.telefono.value.trim()&&!f.email.value.trim()){fieldError(f,f.telefono,'Indichi almeno un recapito: telefono oppure email.');return}
+  if(f.email.value.trim()&&!f.email.checkValidity()){fieldError(f,f.email,'L\'indirizzo email non sembra corretto.');return}
+  if(!f.privacy.checked){fieldError(f,f.privacy,'Confermi di aver letto l\'informativa privacy.');return}
+  clearFieldErrors(f);
   var b=f.querySelector('button');b.disabled=true;e.textContent='Invio in corso…';
   fetch(f.action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}})
   .then(function(r){if(!r.headers.get('content-type')||r.headers.get('content-type').indexOf('json')<0)throw 0;return r.json()}).then(function(d){e.textContent=d.message;if(d.ok)f.reset();b.disabled=false})

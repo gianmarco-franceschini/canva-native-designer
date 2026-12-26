@@ -1,3 +1,19 @@
+/* Errori dei moduli accanto al campo (letti anche dagli screen reader) */
+window.clearFieldErrors=function(f){
+  [].forEach.call(f.querySelectorAll('.field-error'),function(p){p.parentNode.removeChild(p)});
+  [].forEach.call(f.querySelectorAll('[aria-invalid]'),function(i){i.removeAttribute('aria-invalid');i.removeAttribute('aria-describedby')});
+};
+window.fieldError=function(f,input,msg){
+  window.clearFieldErrors(f);
+  var a=input.closest('label')||input;
+  if(a.parentNode.classList.contains('appt-2'))a=a.parentNode;
+  var p=document.createElement('p');p.className='field-error';p.setAttribute('role','alert');
+  p.id=(f.id||'ap')+'-err-'+input.name;p.textContent=msg;
+  a.parentNode.insertBefore(p,a.nextSibling);
+  input.setAttribute('aria-invalid','true');input.setAttribute('aria-describedby',p.id);
+  input.focus();
+};
+
 (function(){
   var header=document.querySelector('.site-header');
   var btn=document.querySelector('.menu-btn');
@@ -98,7 +114,7 @@
   '</form>';
   document.body.appendChild(d);
   var f=d.querySelector('form'),e=d.querySelector('.appt-esito'),last;
-  function open(ev){ev.preventDefault();last=this;f.t.value=Math.floor(Date.now()/1000);e.textContent='';
+  function open(ev){ev.preventDefault();last=this;f.t.value=Math.floor(Date.now()/1000);e.textContent='';clearFieldErrors(f);
     var m=document.getElementById('menu');if(m&&m.classList.contains('open')){var mb=document.querySelector('.menu-btn');if(mb)mb.click()}
     var a=this.getAttribute('data-area');f.area.value=a||'';
     d.showModal();document.documentElement.classList.add('noscroll');setTimeout(function(){f.nome.focus()},50)}
@@ -111,10 +127,12 @@
   f.addEventListener('submit',function(ev){
     ev.preventDefault();
     var tel=f.telefono.value.trim(),em=f.email.value.trim();
-    if(!f.nome.value.trim()){e.textContent='Indichi nome e cognome.';f.nome.focus();return}
-    if(!tel&&!em){e.textContent='Indichi almeno un recapito: telefono oppure email.';f.telefono.focus();return}
-    if(em&&!f.email.checkValidity()){e.textContent='L\'indirizzo email non sembra corretto.';f.email.focus();return}
-    if(!f.privacy.checked){e.textContent='Confermi di aver letto l\'informativa privacy.';f.privacy.focus();return}
+    e.textContent='';
+    if(!f.nome.value.trim()){fieldError(f,f.nome,'Indichi nome e cognome.');return}
+    if(!tel&&!em){fieldError(f,f.telefono,'Indichi almeno un recapito: telefono oppure email.');return}
+    if(em&&!f.email.checkValidity()){fieldError(f,f.email,'L\'indirizzo email non sembra corretto.');return}
+    if(!f.privacy.checked){fieldError(f,f.privacy,'Confermi di aver letto l\'informativa privacy.');return}
+    clearFieldErrors(f);
     var b=f.querySelector('button[type=submit]');b.disabled=true;e.textContent='Invio in corso…';
     fetch(action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}})
     .then(function(r){if((r.headers.get('content-type')||'').indexOf('json')<0)throw 0;return r.json()})
