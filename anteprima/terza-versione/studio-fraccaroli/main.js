@@ -1,0 +1,157 @@
+(function(){
+  var header=document.querySelector('.site-header');
+  var btn=document.querySelector('.menu-btn');
+  var menu=document.getElementById('menu');
+  var dd=document.querySelector('.dd');
+  var ddBtn=document.querySelector('.dd-btn');
+  var desktop=window.matchMedia('(min-width:1021px)');
+
+  function setMenu(open){
+    menu.classList.toggle('open',open);
+    btn.setAttribute('aria-expanded',open);
+    btn.setAttribute('aria-label',open?'Chiudi il menu':'Apri il menu');
+  }
+  function setDd(open){
+    dd.classList.toggle('open',open);
+    ddBtn.setAttribute('aria-expanded',open);
+  }
+  if(btn&&menu){
+    btn.addEventListener('click',function(){setMenu(!menu.classList.contains('open'))});
+    menu.addEventListener('click',function(e){
+      if(e.target.closest('a')){setMenu(false);setDd(false);}
+    });
+  }
+  if(dd&&ddBtn){
+    ddBtn.addEventListener('click',function(e){e.stopPropagation();setDd(!dd.classList.contains('open'))});
+    dd.addEventListener('mouseenter',function(){if(desktop.matches)setDd(true)});
+    dd.addEventListener('mouseleave',function(){if(desktop.matches)setDd(false)});
+    document.addEventListener('click',function(e){if(!dd.contains(e.target))setDd(false)});
+  }
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){
+      if(dd&&dd.classList.contains('open')){setDd(false);ddBtn.focus();}
+      else if(menu&&menu.classList.contains('open')){setMenu(false);btn.focus();}
+    }
+  });
+  desktop.addEventListener&&desktop.addEventListener('change',function(){setMenu(false);setDd(false)});
+
+  function onScroll(){header&&header.classList.toggle('scrolled',window.scrollY>8)}
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+  var y=document.getElementById('y');if(y)y.textContent=new Date().getFullYear();
+
+  // Comparsa delle sezioni durante lo scorrimento (robusta anche con scorrimento veloce e salti ai link)
+  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    var els=[].slice.call(document.querySelectorAll('.card, .perk, .first'));
+    els=els.filter(function(el){return el.getBoundingClientRect().top>window.innerHeight});
+    els.forEach(function(el){
+      el.classList.add('reveal');
+      if(el.matches('.card, .perk'))el.style.transitionDelay=(Array.prototype.indexOf.call(el.parentNode.children,el)%4)*80+'ms';
+    });
+    var ticking=false;
+    function check(){
+      ticking=false;
+      var limit=window.innerHeight*0.94;
+      if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4)limit=1e9;
+      els=els.filter(function(el){
+        if(el.getBoundingClientRect().top<limit){el.classList.add('in');return false}
+        return true;
+      });
+      if(!els.length){window.removeEventListener('scroll',onS);window.removeEventListener('resize',onS)}
+    }
+    function onS(){if(!ticking){ticking=true;requestAnimationFrame(check)}}
+    window.addEventListener('scroll',onS,{passive:true});
+    window.addEventListener('resize',onS);
+    window.addEventListener('load',check);
+    window.addEventListener('hashchange',function(){setTimeout(check,50)});
+    window.addEventListener('beforeprint',function(){els.forEach(function(el){el.classList.add('in')})});
+  }
+})();
+
+/* Modulo "Richiedi un appuntamento" (finestra a comparsa) */
+(function(){
+  var triggers=document.querySelectorAll('[data-appt]');
+  if(!triggers.length||!window.HTMLDialogElement)return; // senza supporto resta il link ai contatti
+  var css=document.querySelector('link[rel="stylesheet"][href$="style.css"]');
+  var action=css?css.href.replace(/style\.css(\?.*)?$/,'contact.php'):'contact.php';
+  var privacy=action.replace(/contact\.php$/,'privacy.html');
+  var d=document.createElement('dialog');d.className='appt';d.setAttribute('aria-labelledby','appt-title');
+  d.innerHTML=
+  '<form method="post" action="'+action+'" class="appt-f" novalidate>'+
+  '<button type="button" class="appt-x" aria-label="Chiudi">×</button>'+
+  '<h2 id="appt-title">Richiedi un appuntamento</h2>'+
+  '<p class="appt-intro">Lasci un recapito: lo studio la ricontatterà per fissare il primo colloquio. Prima di conferire l\'incarico riceverà un preventivo scritto.</p>'+
+  '<input type="hidden" name="tipo" value="appuntamento"><input type="hidden" name="t">'+
+  '<div aria-hidden="true" style="position:absolute;left:-9999px"><label>Non compilare<input name="sito_web" tabindex="-1" autocomplete="off"></label></div>'+
+  '<label>Nome e cognome *<input name="nome" required maxlength="100" autocomplete="name"></label>'+
+  '<div class="appt-2"><label>Telefono<input name="telefono" type="tel" maxlength="40" autocomplete="tel"></label>'+
+  '<label>Email<input name="email" type="email" maxlength="150" autocomplete="email"></label></div>'+
+  '<p class="appt-hint">* Basta un recapito: telefono oppure email.</p>'+
+  '<details class="appt-more"><summary>Aggiungi argomento e una breve nota (facoltativo)</summary>'+
+  '<label>Argomento<select name="area"><option value="">— Non indicato —</option><option>Separazione o divorzio</option><option>Affidamento e mantenimento dei figli</option><option>Mediazione familiare</option><option>Amministrazione di sostegno</option><option>Convivenze e unioni civili</option><option>Altro</option></select></label>'+
+  '<label>Breve nota<textarea name="messaggio" maxlength="2000" placeholder="Non inserisca dati sensibili"></textarea></label>'+
+  '</details>'+
+  '<label class="chk"><input type="checkbox" name="privacy" value="1" required><span>Ho letto l\'<a href="'+privacy+'" target="_blank">informativa privacy</a>.</span></label>'+
+  '<button class="btn" type="submit">Invia la richiesta</button>'+
+  '<p class="appt-esito" role="status" aria-live="polite"></p>'+
+  '<p class="appt-alt">Preferisce telefonare? <a href="tel:+390459690450">045 9690450</a></p>'+
+  '</form>';
+  document.body.appendChild(d);
+  var f=d.querySelector('form'),e=d.querySelector('.appt-esito'),last;
+  function open(ev){ev.preventDefault();last=this;f.t.value=Math.floor(Date.now()/1000);e.textContent='';
+    var m=document.getElementById('menu');if(m&&m.classList.contains('open')){var mb=document.querySelector('.menu-btn');if(mb)mb.click()}
+    var a=this.getAttribute('data-area');f.area.value=a||'';
+    d.showModal();document.documentElement.classList.add('noscroll');setTimeout(function(){f.nome.focus()},50)}
+  for(var i=0;i<triggers.length;i++)triggers[i].addEventListener('click',open);
+  function close(){d.close()}
+  d.addEventListener('close',function(){document.documentElement.classList.remove('noscroll');if(last)last.focus()});
+  d.querySelector('.appt-x').addEventListener('click',close);
+  window.addEventListener('hashchange',function(){if(d.open)close()});
+  d.addEventListener('click',function(ev){if(ev.target===d)close()});
+  f.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var tel=f.telefono.value.trim(),em=f.email.value.trim();
+    if(!f.nome.value.trim()){e.textContent='Indichi nome e cognome.';f.nome.focus();return}
+    if(!tel&&!em){e.textContent='Indichi almeno un recapito: telefono oppure email.';f.telefono.focus();return}
+    if(em&&!f.email.checkValidity()){e.textContent='L\'indirizzo email non sembra corretto.';f.email.focus();return}
+    if(!f.privacy.checked){e.textContent='Confermi di aver letto l\'informativa privacy.';f.privacy.focus();return}
+    var b=f.querySelector('button[type=submit]');b.disabled=true;e.textContent='Invio in corso…';
+    fetch(action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}})
+    .then(function(r){if((r.headers.get('content-type')||'').indexOf('json')<0)throw 0;return r.json()})
+    .then(function(x){e.textContent=x.message;if(x.ok){f.reset()}b.disabled=false})
+    .catch(function(){e.textContent='Invio non riuscito. Chiami lo studio al 045 9690450.';b.disabled=false});
+  });
+})();
+
+/* Scorrimento morbido verso le sezioni (uguale su tutti i browser) */
+(function(){
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function headerH(){var h=document.querySelector('.site-header');return h?h.offsetHeight:0}
+  function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
+  function smoothTo(el){
+    var start=window.scrollY,target=Math.max(0,el.getBoundingClientRect().top+start-headerH()-12);
+    if(reduce){window.scrollTo(0,target);return}
+    var dist=target-start,dur=Math.min(1100,Math.max(450,Math.abs(dist)*0.45)),t0=null;
+    document.documentElement.style.scrollBehavior='auto';
+    function step(ts){if(t0===null)t0=ts;var p=Math.min(1,(ts-t0)/dur);window.scrollTo(0,start+dist*ease(p));
+      if(p<1)requestAnimationFrame(step);else document.documentElement.style.scrollBehavior=''}
+    requestAnimationFrame(step);
+  }
+  window.smoothTo=smoothTo;
+  document.addEventListener('click',function(ev){
+    var a=ev.target.closest&&ev.target.closest('a[href*="#"]');if(!a||a.hasAttribute('data-appt'))return;
+    var url=new URL(a.href,location.href);
+    if(url.pathname!==location.pathname||!url.hash||url.hash.length<2)return;
+    var el=document.getElementById(decodeURIComponent(url.hash.slice(1)));if(!el)return;
+    ev.preventDefault();smoothTo(el);history.pushState(null,'',url.hash);
+  });
+  /* Voce del menu evidenziata in base alla sezione visibile */
+  var links=[].slice.call(document.querySelectorAll('.menu>a[href*="#"]')).filter(function(a){var u=new URL(a.href,location.href);return u.pathname===location.pathname&&document.getElementById(u.hash.slice(1))});
+  if(!links.length)return;
+  var ticking=false;
+  function spy(){ticking=false;var y=headerH()+80,cur=null;
+    links.forEach(function(a){var s=document.getElementById(new URL(a.href).hash.slice(1));if(s.getBoundingClientRect().top<=y)cur=a});
+    if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4)cur=links[links.length-1];
+    links.forEach(function(a){a.classList.toggle('active',a===cur)})}
+  window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(spy)}},{passive:true});spy();
+})();
