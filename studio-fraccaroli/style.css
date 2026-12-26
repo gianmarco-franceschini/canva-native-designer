@@ -241,3 +241,5 @@ input,textarea,select{font-size:16px}
 .dd-btn[aria-current="true"]{color:var(--navy)}
 @media(max-width:1020px){.dd-panel::before{display:none}.dd.open .dd-panel{max-height:none;visibility:visible}.menu.open{max-height:calc(100dvh - 74px)}}
 .menu-btn{flex-shrink:0}
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

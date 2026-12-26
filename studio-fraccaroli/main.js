@@ -39,8 +39,9 @@ window.fieldError=function(f,input,msg){
   }
   if(dd&&ddBtn){
     ddBtn.addEventListener('click',function(e){e.stopPropagation();setDd(!dd.classList.contains('open'))});
-    dd.addEventListener('mouseenter',function(){if(desktop.matches)setDd(true)});
-    dd.addEventListener('mouseleave',function(){if(desktop.matches)setDd(false)});
+    var ddT;
+    dd.addEventListener('mouseenter',function(){clearTimeout(ddT);if(desktop.matches)setDd(true)});
+    dd.addEventListener('mouseleave',function(){clearTimeout(ddT);if(desktop.matches)ddT=setTimeout(function(){setDd(false)},250)});
     document.addEventListener('click',function(e){if(!dd.contains(e.target))setDd(false)});
   }
   document.addEventListener('keydown',function(e){
@@ -102,12 +103,12 @@ window.fieldError=function(f,input,msg){
   '<label>Nome e cognome *<input name="nome" required maxlength="100" autocomplete="name"></label>'+
   '<div class="appt-2"><label>Telefono<input name="telefono" type="tel" maxlength="40" autocomplete="tel"></label>'+
   '<label>Email<input name="email" type="email" maxlength="150" autocomplete="email"></label></div>'+
-  '<p class="appt-hint">* Basta un recapito: telefono oppure email.</p>'+
+  '<p class="appt-hint">Indichi almeno un recapito: telefono oppure email.</p>'+
   '<details class="appt-more"><summary>Aggiungi argomento e una breve nota (facoltativo)</summary>'+
   '<label>Argomento<select name="area"><option value="">— Non indicato —</option><option>Separazione o divorzio</option><option>Affidamento e mantenimento dei figli</option><option>Mediazione familiare</option><option>Amministrazione di sostegno</option><option>Convivenze e unioni civili</option><option>Altro</option></select></label>'+
   '<label>Breve nota<textarea name="messaggio" maxlength="2000" placeholder="Non inserisca dati sensibili"></textarea></label>'+
   '</details>'+
-  '<label class="chk"><input type="checkbox" name="privacy" value="1" required><span>Ho letto l\'<a href="'+privacy+'" target="_blank">informativa privacy</a>.</span></label>'+
+  '<label class="chk"><input type="checkbox" name="privacy" value="1" required><span>Ho letto l\'<a href="'+privacy+'" target="_blank">informativa privacy<span class="sr"> (si apre in una nuova scheda)</span></a>.</span></label>'+
   '<button class="btn" type="submit">Invia la richiesta</button>'+
   '<p class="appt-esito" role="status" aria-live="polite"></p>'+
   '<p class="appt-alt">Preferisce telefonare? <a href="tel:+390459690450">045 9690450</a></p>'+
