@@ -207,3 +207,6 @@ label.fl{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:-8px;let
 .hero-ph{width:200px;height:200px;object-fit:cover;border-radius:50%;border:3px solid var(--gold);animation:heroIn .8s ease .18s both}
 @media(max-width:760px){.hero-g{grid-template-columns:1fr;gap:28px}.hero-ph{order:-1;width:132px;height:132px}}
 @media(max-width:360px){.hd-call span{display:none}.hd-call{padding:0 11px}}
+/* Correzioni: menu a tendina sempre dentro lo schermo (1021–1200px) e indirizzi lunghi che vanno a capo */
+@media(min-width:1021px) and (max-width:1200px){.dd-panel{left:auto;right:-18px}}
+main a{overflow-wrap:anywhere}
