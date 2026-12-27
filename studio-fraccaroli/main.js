@@ -135,7 +135,8 @@ window.fieldError=function(f,input,msg){
   '<p class="appt-hint">Indichi almeno un recapito: telefono oppure email.</p>'+
   '<details class="appt-more"><summary>Aggiungi argomento e una breve nota (facoltativo)</summary>'+
   '<label>Argomento<select name="area"><option value="">— Non indicato —</option><option>Separazione o divorzio</option><option>Affidamento e mantenimento dei figli</option><option>Mediazione familiare</option><option>Amministrazione di sostegno</option><option>Convivenze e unioni civili</option><option>Altro</option></select></label>'+
-  '<label>Breve nota<textarea name="messaggio" maxlength="2000" placeholder="Non inserisca dati sensibili"></textarea></label>'+
+  '<label>Breve nota<textarea name="messaggio" maxlength="2000" placeholder="Descriva brevemente la sua richiesta" aria-describedby="appt-note-h"></textarea></label>'+
+  '<p class="appt-hint" id="appt-note-h">Non inserisca dati sensibili (salute, orientamento sessuale, dati giudiziari), informazioni sui minori né documenti: potrà parlarne direttamente al colloquio.</p>'+
   '</details>'+
   '<label class="chk"><input type="checkbox" name="privacy" value="1" required><span>Ho letto l\'<a href="'+privacy+'" target="_blank">informativa privacy<span class="sr"> (si apre in una nuova scheda)</span></a>.</span></label>'+
   '<button class="btn" type="submit">Invia la richiesta</button>'+

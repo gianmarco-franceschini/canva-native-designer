@@ -3,7 +3,7 @@
 Da mostrare insieme all'anteprima (file `ANTEPRIMA-COMPLETA-sito-fraccaroli.html`). Basta una sola revisione, su tutto.
 
 ## A. Da decidere o confermare (servono per completare il sito)
-1. **Primo colloquio**: quanto dura? È gratuito o a pagamento (e quanto)? In quanto tempo lo studio ricontatta chi scrive?
+1. **Primo colloquio**: quanto dura? È gratuito o a pagamento (e quanto)? Se è a pagamento, quando viene comunicato il costo (alla richiesta o in studio)? In quanto tempo lo studio ricontatta chi scrive?
 2. **Foto**: un ritratto in alta risoluzione (almeno 1200 px sul lato lungo) e, se possibile, una foto dello studio.
 3. **Email di destinazione** delle richieste inviate dal modulo.
 4. **Dominio e hosting**: intestati a lei (consigliato). Chi paga e chi gestisce l'accesso.

@@ -242,3 +242,12 @@ input,textarea,select{font-size:16px}
 .menu-btn{flex-shrink:0}
 
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Livelli di lettura nelle pagine di approfondimento: risposta principale (sezioni), dettaglio (sottotitoli), domande frequenti (riquadro) */
+.doc h2[id]:not(#help-t){border-top:1px solid var(--line);padding-top:30px;margin-top:44px}
+.doc h3{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;font-weight:600;letter-spacing:.01em;color:var(--goldt);margin:26px 0 6px}
+.doc .midcta+h2[id]{margin-top:44px}
+.faq{background:var(--cream);border:1px solid var(--line);padding:6px 28px 12px;margin-top:48px}
+.doc .faq h2[id]:not(#help-t){border-top:0;padding-top:20px;margin:0 0 4px;font-size:24px}
+.faq details:last-child{border-bottom:0}
+@media(max-width:560px){.faq{padding:4px 18px 8px}}

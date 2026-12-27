@@ -107,7 +107,8 @@
     <label class="fl" for="f-tel">Telefono</label><input id="f-tel" name="telefono" type="tel" maxlength="40" autocomplete="tel">
     <label class="fl" for="f-email">Email</label><input id="f-email" name="email" type="email" maxlength="150" autocomplete="email">
     <p class="appt-hint">Indichi almeno un recapito: telefono oppure email.</p>
-    <label class="fl" for="f-msg">Messaggio (facoltativo)</label><textarea id="f-msg" name="messaggio" placeholder="Descriva brevemente la sua richiesta (non inserisca dati sensibili)" maxlength="4000"></textarea>
+    <label class="fl" for="f-msg">Messaggio (facoltativo)</label><textarea id="f-msg" name="messaggio" placeholder="Descriva brevemente la sua richiesta" maxlength="4000" aria-describedby="f-msg-h"></textarea>
+    <p class="appt-hint" id="f-msg-h">Non inserisca dati sensibili (salute, orientamento sessuale, dati giudiziari), informazioni sui minori né documenti: potrà parlarne direttamente al colloquio.</p>
     <div aria-hidden="true" style="position:absolute;left:-9999px"><label>Non compilare<input name="sito_web" tabindex="-1" autocomplete="off"></label></div>
     <input type="hidden" name="t" id="t">
     <label class="chk"><input type="checkbox" name="privacy" value="1" required><span>Ho letto l'<a href="privacy.html">informativa privacy</a>.</span></label>

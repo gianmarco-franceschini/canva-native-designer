@@ -247,6 +247,15 @@ input,textarea,select{font-size:16px}
 
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
+/* Livelli di lettura nelle pagine di approfondimento: risposta principale (sezioni), dettaglio (sottotitoli), domande frequenti (riquadro) */
+.doc h2[id]:not(#help-t){border-top:1px solid var(--line);padding-top:30px;margin-top:44px}
+.doc h3{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;font-weight:600;letter-spacing:.01em;color:var(--goldt);margin:26px 0 6px}
+.doc .midcta+h2[id]{margin-top:44px}
+.faq{background:var(--cream);border:1px solid var(--line);padding:6px 28px 12px;margin-top:48px}
+.doc .faq h2[id]:not(#help-t){border-top:0;padding-top:20px;margin:0 0 4px;font-size:24px}
+.faq details:last-child{border-bottom:0}
+@media(max-width:560px){.faq{padding:4px 18px 8px}}
+
 </style></head>
 <body>
 <div style="background:#fff4d6;color:#5a4300;font:14px system-ui,sans-serif;padding:10px 16px;text-align:center;border-bottom:1px solid #e8d49a">ANTEPRIMA COMPLETA – bozza non pubblicata. Tutte le pagine sono in questo file; i moduli qui non inviano messaggi.</div>
@@ -331,7 +340,8 @@ input,textarea,select{font-size:16px}
     <label class="fl" for="f-tel">Telefono</label><input id="f-tel" name="telefono" type="tel" maxlength="40" autocomplete="tel">
     <label class="fl" for="f-email">Email</label><input id="f-email" name="email" type="email" maxlength="150" autocomplete="email">
     <p class="appt-hint">Indichi almeno un recapito: telefono oppure email.</p>
-    <label class="fl" for="f-msg">Messaggio (facoltativo)</label><textarea id="f-msg" name="messaggio" placeholder="Descriva brevemente la sua richiesta (non inserisca dati sensibili)" maxlength="4000"></textarea>
+    <label class="fl" for="f-msg">Messaggio (facoltativo)</label><textarea id="f-msg" name="messaggio" placeholder="Descriva brevemente la sua richiesta" maxlength="4000" aria-describedby="f-msg-h"></textarea>
+    <p class="appt-hint" id="f-msg-h">Non inserisca dati sensibili (salute, orientamento sessuale, dati giudiziari), informazioni sui minori né documenti: potrà parlarne direttamente al colloquio.</p>
     <div aria-hidden="true" style="position:absolute;left:-9999px"><label>Non compilare<input name="sito_web" tabindex="-1" autocomplete="off"></label></div>
     <input type="hidden" name="t" id="t">
     <label class="chk"><input type="checkbox" name="privacy" value="1" required><span>Ho letto l'<a href="#/privacy">informativa privacy</a>.</span></label>
@@ -372,7 +382,7 @@ input,textarea,select{font-size:16px}
   <h2 id="separazione-divorzio--dopo-la-separazione-il-divorzio">Dopo la separazione: il divorzio</h2>
   <p>Il divorzio può essere chiesto dopo <strong>sei mesi</strong> dalla separazione consensuale e dopo <strong>dodici mesi</strong> da quella giudiziale, con le decorrenze previste dalla legge (L. 55/2015). Il divorzio scioglie il matrimonio civile o ne fa cessare gli effetti civili, se celebrato con rito religioso.</p>
 
-  <div class="midcta"><p><b>Vuole approfondire la sua situazione?</b> Può richiedere un primo colloquio. Lo studio la ricontatterà per fissare l’appuntamento.</p><div class="btns"><a class="btn" href="#/home/contatti" data-appt data-area="Separazione o divorzio">Richiedi un appuntamento</a></div></div>
+  <div class="midcta"><p><b>Sta valutando una separazione o un divorzio?</b> Può richiedere un primo colloquio per capire quale strada è più adatta alla sua situazione. Lo studio la ricontatterà per fissare l’appuntamento.</p><div class="btns"><a class="btn" href="#/home/contatti" data-appt data-area="Separazione o divorzio">Richiedi un appuntamento</a></div></div>
   <h2 id="separazione-divorzio--cosa-si-stabilisce">Cosa si stabilisce</h2>
   <ul>
    <li><strong>Figli:</strong> affidamento, collocamento, tempi di frequentazione e mantenimento (vedi <a href="#/affidamento-figli">affidamento dei figli</a>).</li>
@@ -384,11 +394,13 @@ input,textarea,select{font-size:16px}
   <h2 id="separazione-divorzio--come-lavora-lo-studio">Come lavora lo studio</h2>
   <p>Al primo colloquio l'Avv. Barbara Fraccaroli ascolta la situazione, esamina i documenti e illustra le strade possibili, con tempi e costi. Quando le condizioni lo permettono, lo studio privilegia le soluzioni concordate, anche con il supporto di percorsi di <a href="#/mediazione-familiare">mediazione familiare</a>, perché un accordo condiviso riduce il conflitto e tutela i figli. Se l'accordo non è possibile, assiste il cliente nel procedimento davanti al Tribunale.</p>
 
+  <section class="faq" aria-label="Domande frequenti">
   <h2 id="separazione-divorzio--domande-frequenti">Domande frequenti</h2>
   <details><summary>Quanto tempo serve per una separazione consensuale?</summary><p>Dipende dalla procedura scelta e, per la via giudiziale, dai tempi del Tribunale. Con la negoziazione assistita i tempi sono in genere più brevi, perché non c'è udienza. Al primo colloquio vengono indicati i tempi prevedibili per il caso concreto.</p></details>
   <details><summary>Serve un avvocato per separarsi?</summary><p>Per la negoziazione assistita serve un avvocato per ciascun coniuge. Davanti al Tribunale l'assistenza di un avvocato è prevista per il procedimento; solo l'accordo in Comune, quando consentito, può essere concluso senza avvocati.</p></details>
   <details><summary>Quanto costa una separazione?</summary><p>Il costo dipende dal tipo di procedura e dalla complessità del caso. Prima di conferire l'incarico l'avvocato comunica per iscritto il preventivo (art. 13 L. 247/2012).</p></details>
   <details><summary>Ci si può riconciliare dopo la separazione?</summary><p>Sì. La riconciliazione fa cessare gli effetti della separazione, anche senza un provvedimento del giudice, se i coniugi riprendono la vita comune.</p></details>
+  </section>
 
   <div class="cta">
    <h2>Fissare un primo colloquio</h2>
@@ -422,7 +434,7 @@ input,textarea,select{font-size:16px}
   <h2 id="affidamento-figli--quando-si-arriva-all-affidamento-esclusivo">Quando si arriva all'affidamento esclusivo</h2>
   <p>Il giudice può disporre l'<strong>affidamento esclusivo</strong> a un solo genitore quando l'affidamento all'altro sarebbe contrario all'interesse del minore (art. 337-quater c.c.). È una soluzione eccezionale, che va motivata con elementi concreti.</p>
 
-  <div class="midcta"><p><b>Vuole approfondire la sua situazione?</b> Può richiedere un primo colloquio. Lo studio la ricontatterà per fissare l’appuntamento.</p><div class="btns"><a class="btn" href="#/home/contatti" data-appt data-area="Affidamento e mantenimento dei figli">Richiedi un appuntamento</a></div></div>
+  <div class="midcta"><p><b>Ha dubbi sull’affidamento o sul mantenimento dei figli?</b> Può richiedere un primo colloquio per esaminare la sua situazione. Lo studio la ricontatterà per fissare l’appuntamento.</p><div class="btns"><a class="btn" href="#/home/contatti" data-appt data-area="Affidamento e mantenimento dei figli">Richiedi un appuntamento</a></div></div>
   <h2 id="affidamento-figli--il-mantenimento-dei-figli">Il mantenimento dei figli</h2>
   <p>Ciascun genitore contribuisce al mantenimento in proporzione al proprio reddito. Il giudice stabilisce, se necessario, un <strong>assegno periodico</strong>, tenendo conto delle esigenze del figlio, del tenore di vita goduto in famiglia, dei tempi di permanenza presso ciascun genitore e delle risorse economiche di entrambi. Le <strong>spese straordinarie</strong> (mediche, scolastiche, sportive) vengono di solito ripartite in percentuale.</p>
   <p>Il mantenimento può proseguire anche dopo la maggiore età, finché il figlio non è economicamente indipendente senza sua colpa (art. 337-septies c.c.).</p>
@@ -436,10 +448,12 @@ input,textarea,select{font-size:16px}
   <h2 id="affidamento-figli--come-lavora-lo-studio">Come lavora lo studio</h2>
   <p>L'Avv. Barbara Fraccaroli affianca alla preparazione giuridica una formazione nella <a href="#/mediazione-familiare">mediazione familiare</a> e nel diritto minorile. Lo studio aiuta i genitori a costruire, quando possibile, un piano condiviso per i figli e li assiste davanti al Tribunale quando l'accordo non si raggiunge.</p>
 
+  <section class="faq" aria-label="Domande frequenti">
   <h2 id="affidamento-figli--domande-frequenti">Domande frequenti</h2>
   <details><summary>I figli possono scegliere con quale genitore vivere?</summary><p>Il figlio viene ascoltato e la sua opinione è tenuta in considerazione, ma la decisione spetta ai genitori d'accordo o al giudice, che valuta il suo interesse complessivo.</p></details>
   <details><summary>Il genitore con cui vive il figlio può trasferirsi in un'altra città?</summary><p>La residenza abituale del figlio è una decisione di maggiore interesse: serve l'accordo dell'altro genitore oppure l'intervento del giudice. Un trasferimento unilaterale può avere conseguenze sull'affidamento.</p></details>
   <details><summary>Cosa succede se l'altro genitore non paga il mantenimento?</summary><p>Esistono strumenti per recuperare le somme dovute, ad esempio il pignoramento o il pagamento diretto da parte del datore di lavoro. Il mancato pagamento può avere anche rilievo penale.</p></details>
+  </section>
 
   <div class="cta">
    <h2>Fissare un primo colloquio</h2>
@@ -478,7 +492,7 @@ input,textarea,select{font-size:16px}
   <h2 id="mediazione-familiare--come-si-svolge">Come si svolge</h2>
   <p>Il percorso prevede in genere alcuni incontri, con cadenza concordata. Si parte da un colloquio informativo in cui il mediatore spiega regole e finalità; se entrambi scelgono di proseguire, si lavora sui temi da affrontare. Quanto emerge negli incontri resta riservato. Il percorso può interrompersi in qualsiasi momento, per scelta di una delle parti o del mediatore.</p>
 
-  <div class="midcta"><p><b>Vuole approfondire la sua situazione?</b> Può richiedere un primo colloquio. Lo studio la ricontatterà per fissare l’appuntamento.</p><div class="btns"><a class="btn" href="#/home/contatti" data-appt data-area="Mediazione familiare">Richiedi un appuntamento</a></div></div>
+  <div class="midcta"><p><b>Si chiede se la mediazione possa esserle utile?</b> Può richiedere un primo colloquio per valutarlo insieme allo studio. Lo studio la ricontatterà per fissare l’appuntamento.</p><div class="btns"><a class="btn" href="#/home/contatti" data-appt data-area="Mediazione familiare">Richiedi un appuntamento</a></div></div>
   <h2 id="mediazione-familiare--mediazione-familiare-e-procedimento-in-tribunale">Mediazione familiare e procedimento in Tribunale</h2>
   <p>Con la riforma del processo di famiglia, le parti ricevono informazioni sulla possibilità di ricorrere alla mediazione familiare e il giudice può invitarle a rivolgersi a un mediatore, se lo ritiene utile. La mediazione resta comunque una <strong>scelta volontaria</strong> e non sostituisce il procedimento.</p>
   <p>La mediazione <strong>non è adatta</strong> quando ci sono situazioni di violenza o abuso: in questi casi la legge esclude che il giudice inviti le parti a un percorso di mediazione.</p>
@@ -487,10 +501,12 @@ input,textarea,select{font-size:16px}
   <p>Mediatore e avvocato hanno ruoli diversi. Il mediatore è imparziale; l'avvocato assiste e consiglia il proprio cliente. I due percorsi si completano: l'avvocato aiuta a valutare se la mediazione è opportuna, spiega i diritti e le conseguenze delle possibili soluzioni e traduce l'accordo raggiunto in un atto valido ed efficace, ad esempio in una <a href="#/separazione-divorzio">separazione consensuale</a> o in un accordo sull'<a href="#/affidamento-figli">affidamento dei figli</a>.</p>
   <p>L'Avv. Barbara Fraccaroli ha svolto un percorso biennale di formazione come mediatrice familiare e counselor (2003–2005). Questa preparazione orienta il suo modo di assistere i clienti nelle separazioni: attenzione alla comunicazione, riduzione del conflitto e ricerca, quando possibile, di soluzioni condivise nell'interesse dei figli.</p>
 
+  <section class="faq" aria-label="Domande frequenti">
   <h2 id="mediazione-familiare--domande-frequenti">Domande frequenti</h2>
   <details><summary>La mediazione familiare è obbligatoria?</summary><p>No. È un percorso volontario: il giudice può informare le parti o invitarle a rivolgersi a un mediatore, ma la scelta di intraprenderlo e di proseguirlo resta alle parti.</p></details>
   <details><summary>Quello che si dice in mediazione può essere usato in Tribunale?</summary><p>Il percorso di mediazione è riservato. Prima di iniziare, il mediatore illustra le regole sulla riservatezza degli incontri.</p></details>
   <details><summary>Ha senso la mediazione se il rapporto è molto conflittuale?</summary><p>Spesso sì, proprio perché aiuta a ricostruire un dialogo sui figli. Non è invece indicata in presenza di violenza o abuso. Al primo colloquio si valuta insieme se è la strada giusta.</p></details>
+  </section>
 
   <div class="cta">
    <h2>Fissare un primo colloquio</h2>
@@ -534,7 +550,7 @@ input,textarea,select{font-size:16px}
   <h3>Il decreto di nomina</h3>
   <p>Il giudice decide con decreto, che la legge prevede sia emesso entro sessanta giorni dalla richiesta. Il decreto indica chi è l'amministratore, quali atti può compiere in nome e per conto del beneficiario, quali il beneficiario può compiere solo con la sua assistenza, e ogni quanto l'amministratore deve riferire al giudice. Nei casi urgenti il giudice può nominare un amministratore provvisorio (art. 405 c.c.).</p>
 
-  <div class="midcta"><p><b>Vuole approfondire la sua situazione?</b> Può richiedere un primo colloquio. Lo studio la ricontatterà per fissare l’appuntamento.</p><div class="btns"><a class="btn" href="#/home/contatti" data-appt data-area="Amministrazione di sostegno">Richiedi un appuntamento</a></div></div>
+  <div class="midcta"><p><b>Sta pensando di chiedere un amministratore di sostegno per sé o per un familiare?</b> Può richiedere un primo colloquio per valutare il percorso. Lo studio la ricontatterà per fissare l’appuntamento.</p><div class="btns"><a class="btn" href="#/home/contatti" data-appt data-area="Amministrazione di sostegno">Richiedi un appuntamento</a></div></div>
   <h2 id="amministrazione-di-sostegno--chi-puo-essere-nominato">Chi può essere nominato</h2>
   <p>La scelta è fatta avendo riguardo esclusivamente alla cura e agli interessi del beneficiario. La persona può <strong>designare in anticipo</strong> il proprio amministratore, anche in previsione di una futura incapacità, con atto pubblico o scrittura privata autenticata. In mancanza, il giudice sceglie preferibilmente tra il coniuge non separato, la persona stabilmente convivente, i genitori, i figli, i fratelli o le sorelle e i parenti entro il quarto grado (art. 408 c.c.).</p>
 
@@ -558,11 +574,13 @@ input,textarea,select{font-size:16px}
   </ul>
   <p>Si tratta di situazioni delicate, che spesso coinvolgono più familiari: lo studio cerca di accompagnarle con chiarezza e attenzione, mettendo al centro la dignità e la volontà della persona da tutelare.</p>
 
+  <section class="faq" aria-label="Domande frequenti">
   <h2 id="amministrazione-di-sostegno--domande-frequenti">Domande frequenti</h2>
   <details><summary>Serve un avvocato per chiedere l'amministrazione di sostegno?</summary><p>Non sempre. In molti casi il ricorso può essere presentato anche direttamente dai familiari. L'assistenza di un avvocato è consigliabile quando la situazione è complessa, ad esempio se ci sono patrimoni da gestire, disaccordi in famiglia o richieste che incidono sui diritti fondamentali della persona.</p></details>
   <details><summary>La persona perde la capacità di decidere?</summary><p>No. Il beneficiario conserva la capacità di agire per tutti gli atti che il decreto non attribuisce all'amministratore. L'obiettivo è sostenere la persona, limitandone il meno possibile l'autonomia.</p></details>
   <details><summary>Quanto tempo ci vuole?</summary><p>La legge prevede che il giudice decida entro sessanta giorni dalla richiesta; nei casi urgenti può nominare subito un amministratore provvisorio. I tempi effettivi dipendono dal Tribunale e dalla situazione.</p></details>
   <details><summary>L'amministratore di sostegno viene pagato?</summary><p>L'incarico è di regola gratuito. Il giudice può riconoscere all'amministratore un'equa indennità, tenendo conto dell'entità del patrimonio e delle difficoltà dell'incarico.</p></details>
+  </section>
 
   <div class="cta">
    <h2>Fissare un primo colloquio</h2>
@@ -814,7 +832,8 @@ window.fieldError=function(f,input,msg){
   '<p class="appt-hint">Indichi almeno un recapito: telefono oppure email.</p>'+
   '<details class="appt-more"><summary>Aggiungi argomento e una breve nota (facoltativo)</summary>'+
   '<label>Argomento<select name="area"><option value="">— Non indicato —</option><option>Separazione o divorzio</option><option>Affidamento e mantenimento dei figli</option><option>Mediazione familiare</option><option>Amministrazione di sostegno</option><option>Convivenze e unioni civili</option><option>Altro</option></select></label>'+
-  '<label>Breve nota<textarea name="messaggio" maxlength="2000" placeholder="Non inserisca dati sensibili"></textarea></label>'+
+  '<label>Breve nota<textarea name="messaggio" maxlength="2000" placeholder="Descriva brevemente la sua richiesta" aria-describedby="appt-note-h"></textarea></label>'+
+  '<p class="appt-hint" id="appt-note-h">Non inserisca dati sensibili (salute, orientamento sessuale, dati giudiziari), informazioni sui minori né documenti: potrà parlarne direttamente al colloquio.</p>'+
   '</details>'+
   '<label class="chk"><input type="checkbox" name="privacy" value="1" required><span>Ho letto l\'<a href="#/privacy" target="_blank">informativa privacy<span class="sr"> (si apre in una nuova scheda)</span></a>.</span></label>'+
   '<button class="btn" type="submit">Invia la richiesta</button>'+
